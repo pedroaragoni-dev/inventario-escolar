@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventário Escolar — Equipamentos</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+    <h1>Equipamentos</h1>
+
+    <p th:if="${#lists.isEmpty(equipamentos)}">
+        Nenhum equipamento cadastrado.
+    </p>
+
+    <div class="tabela-container"
+        th:unless="${#lists.isEmpty(equipamentos)}">
+
+        <table th:unless="${#lists.isEmpty(equipamentos)}">
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Número de série</th>
+                <th>Modelo</th>
+                <th>Localização</th>
+                <th>Estado de funcionamento</th>
+                <th>Situação no inventário</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="equipamento : ${equipamentos}">
+                <td th:text="${equipamento.identificadorInterno}"></td>
+                <td th:text="${equipamento.numeroSerie}"></td>
+                <td th:text="${equipamento.modelo.nome}"></td>
+                <td th:text="${equipamento.localizacao.nome}"></td>
+                <td th:text="${equipamento.statusFuncionamento}"></td>
+                <td th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
