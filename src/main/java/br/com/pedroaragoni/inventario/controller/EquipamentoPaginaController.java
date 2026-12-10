@@ -7,6 +7,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
+import br.com.pedroaragoni.inventario.dto.EquipamentoCondicaoRequest;
+import br.com.pedroaragoni.inventario.model.Equipamento;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class EquipamentoPaginaController {
@@ -48,5 +56,69 @@ public class EquipamentoPaginaController {
         model.addAttribute("localizacaoSelecionada", localizacaoId);
 
         return "equipamentos/lista";
+    }
+
+    @GetMapping("/inventario/{id}")
+    public String exibirDetalhes(
+            @PathVariable("id") Long id,
+            Model model) {
+
+        model.addAttribute(
+                "equipamento",
+                equipamentoService.buscarPorId(id)
+        );
+
+        return "equipamentos/detalhes";
+    }
+
+    @GetMapping("/inventario/{id}/condicao")
+    public String exibirFormularioCondicao(
+            @PathVariable("id") Long id,
+            Model model) {
+
+        Equipamento equipamento = equipamentoService.buscarPorId(id);
+
+        model.addAttribute("equipamento", equipamento);
+        model.addAttribute(
+                "condicao",
+                new EquipamentoCondicaoRequest(
+                        equipamento.getStatusFuncionamento(),
+                        equipamento.getObservacoes()
+                )
+        );
+
+        return "equipamentos/condicao";
+    }
+
+    @PostMapping("/inventario/{id}/condicao")
+    public String salvarCondicao(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("condicao")
+            EquipamentoCondicaoRequest request,
+            BindingResult resultado,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (resultado.hasErrors()) {
+            model.addAttribute(
+                    "equipamento",
+                    equipamentoService.buscarPorId(id)
+            );
+
+            return "equipamentos/condicao";
+        }
+
+        equipamentoService.alterarCondicao(
+                id,
+                request.statusFuncionamento(),
+                request.observacoes()
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso",
+                "Condição do equipamento atualizada com sucesso."
+        );
+
+        return "redirect:/inventario/" + id;
     }
 }

@@ -86,7 +86,11 @@
 
             <tbody>
             <tr th:each="equipamento : ${equipamentos}">
-                <td th:text="${equipamento.identificadorInterno}"></td>
+                <td>
+                    <a th:href="@{/inventario/{id}(id=${equipamento.id})}"
+                       th:text="${equipamento.identificadorInterno}">
+                    </a>
+                </td>
                 <td th:text="${equipamento.numeroSerie}"></td>
                 <td th:text="${equipamento.modelo.nome}"></td>
                 <td th:text="${equipamento.localizacao.nome}"></td>

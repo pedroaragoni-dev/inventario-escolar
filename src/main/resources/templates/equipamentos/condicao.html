@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar condição — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="|Editar condição — ${equipamento.identificadorInterno}|">
+        Editar condição
+    </h1>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/{id}/condicao(id=${equipamento.id})}"
+          th:object="${condicao}">
+
+        <label for="statusFuncionamento">
+            Estado de funcionamento
+        </label>
+
+        <select th:field="*{statusFuncionamento}" required>
+            <option value="">Selecione</option>
+            <option value="OK">OK</option>
+            <option value="ATENCAO">Atenção</option>
+            <option value="CRITICO">Crítico</option>
+        </select>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('statusFuncionamento')}"
+           th:errors="*{statusFuncionamento}">
+        </p>
+
+        <label for="observacoes">Observações</label>
+
+        <textarea th:field="*{observacoes}"
+                  rows="6"
+                  placeholder="Descreva a condição do equipamento">
+            </textarea>
+
+        <p>Deixe as observações em branco para remover o texto anterior.</p>
+
+        <div class="acoes-formulario">
+            <button type="submit">Salvar alterações</button>
+
+            <a th:href="@{/inventario/{id}(id=${equipamento.id})}">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

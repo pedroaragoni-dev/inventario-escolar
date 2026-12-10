@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${equipamento.identificadorInterno} — Inventário Escolar|">
+        Detalhes do equipamento
+    </title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <a class="voltar" th:href="@{/inventario}">
+        ← Voltar ao inventário
+    </a>
+
+    <h1 th:text="|Equipamento ${equipamento.identificadorInterno}|">
+        Detalhes do equipamento
+    </h1>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <p>
+        <a th:href="@{/inventario/{id}/condicao(id=${equipamento.id})}">
+            Editar estado e observações
+        </a>
+    </p>
+
+    <section class="cartao-detalhes" aria-label="Dados do equipamento">
+        <dl class="dados-equipamento">
+            <div>
+                <dt>Número de série</dt>
+                <dd th:text="${equipamento.numeroSerie}"></dd>
+            </div>
+
+            <div>
+                <dt>Modelo</dt>
+                <dd th:text="${equipamento.modelo.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Fabricante</dt>
+                <dd th:text="${equipamento.modelo.fabricante.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Categoria</dt>
+                <dd th:text="${equipamento.modelo.categoria.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Localização</dt>
+                <dd th:text="${equipamento.localizacao.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Estado de funcionamento</dt>
+                <dd th:switch="${equipamento.statusFuncionamento.name()}">
+                    <span th:case="'OK'">OK</span>
+                    <span th:case="'ATENCAO'">Atenção</span>
+                    <span th:case="'CRITICO'">Crítico</span>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Situação no inventário</dt>
+                <dd th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}"></dd>
+            </div>
+
+            <div>
+                <dt>Data de cadastro</dt>
+                <dd th:text="${#temporals.format(
+                            equipamento.dataCadastro, 'dd/MM/yyyy')}"></dd>
+            </div>
+
+            <div>
+                <dt>Última atualização</dt>
+                <dd th:text="${#temporals.format(
+                            equipamento.dataAtualizacao, 'dd/MM/yyyy')}"></dd>
+            </div>
+        </dl>
+
+        <h2>Observações</h2>
+
+        <p class="observacoes"
+           th:text="${#strings.isEmpty(equipamento.observacoes)
+                   ? 'Nenhuma observação registrada.'
+                   : equipamento.observacoes}">
+        </p>
+    </section>
+</main>
+</body>
+</html>

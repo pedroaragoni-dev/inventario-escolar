@@ -81,3 +81,112 @@ tbody tr:hover {
 .filtros button:hover {
     background-color: #1e3a8a;
 }
+
+/* Links da listagem e da página de detalhes */
+a {
+    color: #1e40af;
+}
+
+a:hover {
+    text-decoration: none;
+}
+
+/* Espaço entre o link de retorno e o título */
+.voltar {
+    display: inline-block;
+    margin-bottom: 24px;
+}
+
+/* Recipiente dos dados completos do equipamento */
+.cartao-detalhes {
+    max-width: 1000px;
+    padding: 24px;
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+/* Distribui os dados em colunas conforme o espaço disponível */
+.dados-equipamento {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin: 0;
+}
+
+/* Nome de cada informação */
+.dados-equipamento dt {
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+/* Valor de cada informação */
+.dados-equipamento dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Título da área de observações */
+.cartao-detalhes h2 {
+    margin-top: 32px;
+    font-size: 20px;
+}
+
+/* Preserva as quebras de linha das observações */
+.observacoes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+/* Organiza os campos de edição verticalmente */
+.formulario-edicao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.formulario-edicao label {
+    font-weight: bold;
+}
+
+/* Aparência dos campos e do botão */
+.formulario-edicao select,
+.formulario-edicao textarea,
+.formulario-edicao button {
+    padding: 10px 14px;
+    font: inherit;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+}
+
+.formulario-edicao textarea {
+    resize: vertical; /* Permite aumentar a altura do campo */
+}
+
+.formulario-edicao button {
+    color: white;
+    background-color: #1e40af;
+    cursor: pointer;
+}
+
+/* Mantém Salvar e Cancelar próximos, com quebra em telas pequenas */
+.acoes-formulario {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+/* Mensagens de resultado */
+.mensagem-sucesso {
+    padding: 12px;
+    color: #166534;
+    background-color: #dcfce7;
+    border-radius: 6px;
+}
+
+.mensagem-erro {
+    color: #b91c1c;
+    margin: 0;
+}
