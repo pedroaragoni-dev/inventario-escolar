@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alterar localização — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="|Alterar localização — ${equipamento.identificadorInterno}|">
+        Alterar localização
+    </h1>
+
+    <p>
+        Localização atual:
+        <strong th:text="${equipamento.localizacao.nome}"></strong>
+    </p>
+
+    <p th:if="${#lists.isEmpty(localizacoes)}">
+        Nenhuma localização ativa disponível.
+    </p>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/{id}/localizacao(id=${equipamento.id})}"
+          th:object="${transferencia}">
+
+        <label for="localizacaoId">Localização de destino</label>
+
+        <select th:field="*{localizacaoId}" required>
+            <option value="">Selecione uma localização</option>
+
+            <option th:each="localizacao : ${localizacoes}"
+                    th:value="${localizacao.id}"
+                    th:text="${localizacao.nome}">
+            </option>
+        </select>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('localizacaoId')}"
+           th:errors="*{localizacaoId}">
+        </p>
+
+        <div class="acoes-formulario">
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(localizacoes)}">
+                Salvar localização
+            </button>
+
+            <a th:href="@{/inventario/{id}(id=${equipamento.id})}">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -30,6 +30,33 @@
         </a>
     </p>
 
+    <p>
+        <a th:href="@{/inventario/{id}/localizacao(id=${equipamento.id})}">
+            Alterar localização
+        </a>
+    </p>
+
+    <div class="acoes-situacao">
+        <form th:if="${equipamento.ativo}"
+              method="post"
+              th:action="@{/inventario/{id}/inativar(id=${equipamento.id})}"
+              onsubmit="return confirm('Deseja inativar este equipamento? Ele continuará cadastrado no inventário.');">
+
+            <button type="submit" class="botao-inativar">
+                Inativar equipamento
+            </button>
+        </form>
+
+        <form th:unless="${equipamento.ativo}"
+              method="post"
+              th:action="@{/inventario/{id}/reativar(id=${equipamento.id})}">
+
+            <button type="submit" class="botao-reativar">
+                Reativar equipamento
+            </button>
+        </form>
+    </div>
+
     <section class="cartao-detalhes" aria-label="Dados do equipamento">
         <dl class="dados-equipamento">
             <div>

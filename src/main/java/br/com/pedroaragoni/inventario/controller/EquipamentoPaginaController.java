@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import br.com.pedroaragoni.inventario.dto.EquipamentoLocalizacaoRequest;
 
 @Controller
 public class EquipamentoPaginaController {
@@ -117,6 +118,95 @@ public class EquipamentoPaginaController {
         redirectAttributes.addFlashAttribute(
                 "sucesso",
                 "Condição do equipamento atualizada com sucesso."
+        );
+
+        return "redirect:/inventario/" + id;
+    }
+
+    @GetMapping("/inventario/{id}/localizacao")
+    public String exibirFormularioLocalizacao(
+            @PathVariable("id") Long id,
+            Model model) {
+
+        Equipamento equipamento = equipamentoService.buscarPorId(id);
+
+        Long localizacaoAtualId = equipamento.getLocalizacao().isAtivo()
+                ? equipamento.getLocalizacao().getId()
+                : null;
+
+        model.addAttribute("equipamento", equipamento);
+        model.addAttribute(
+                "localizacoes",
+                localizacaoService.listarAtivas()
+        );
+        model.addAttribute(
+                "transferencia",
+                new EquipamentoLocalizacaoRequest(localizacaoAtualId)
+        );
+
+        return "equipamentos/localizacao";
+    }
+
+    @PostMapping("/inventario/{id}/localizacao")
+    public String salvarLocalizacao(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("transferencia")
+            EquipamentoLocalizacaoRequest request,
+            BindingResult resultado,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (resultado.hasErrors()) {
+            model.addAttribute(
+                    "equipamento",
+                    equipamentoService.buscarPorId(id)
+            );
+            model.addAttribute(
+                    "localizacoes",
+                    localizacaoService.listarAtivas()
+            );
+
+            return "equipamentos/localizacao";
+        }
+
+        equipamentoService.alterarLocalizacao(
+                id,
+                request.localizacaoId()
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso",
+                "Localização do equipamento atualizada com sucesso."
+        );
+
+        return "redirect:/inventario/" + id;
+    }
+
+    @PostMapping("/inventario/{id}/inativar")
+    public String inativar(
+            @PathVariable("id") Long id,
+            RedirectAttributes redirectAttributes) {
+
+        equipamentoService.inativar(id);
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso",
+                "Equipamento inativado com sucesso."
+        );
+
+        return "redirect:/inventario/" + id;
+    }
+
+    @PostMapping("/inventario/{id}/reativar")
+    public String reativar(
+            @PathVariable("id") Long id,
+            RedirectAttributes redirectAttributes) {
+
+        equipamentoService.reativar(id);
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso",
+                "Equipamento reativado com sucesso."
         );
 
         return "redirect:/inventario/" + id;

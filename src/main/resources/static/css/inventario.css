@@ -190,3 +190,42 @@ a:hover {
     color: #b91c1c;
     margin: 0;
 }
+
+/* Indica que o botão não está disponível para uso */
+.formulario-edicao button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Espaçamento das ações de inativação e reativação */
+.acoes-situacao {
+    margin: 20px 0;
+}
+
+/* Aparência compartilhada pelos dois botões */
+.acoes-situacao button {
+    padding: 10px 14px;
+    font: inherit;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Ação de inativar */
+.botao-inativar {
+    background-color: #b91c1c;
+}
+
+.botao-inativar:hover {
+    background-color: #991b1b;
+}
+
+/* Ação de reativar */
+.botao-reativar {
+    background-color: #166534;
+}
+
+.botao-reativar:hover {
+    background-color: #14532d;
+}
