@@ -151,6 +151,7 @@ a:hover {
 }
 
 /* Aparência dos campos e do botão */
+.formulario-edicao input,
 .formulario-edicao select,
 .formulario-edicao textarea,
 .formulario-edicao button {

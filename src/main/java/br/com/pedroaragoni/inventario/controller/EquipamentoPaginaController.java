@@ -16,19 +16,28 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.com.pedroaragoni.inventario.dto.EquipamentoLocalizacaoRequest;
+import br.com.pedroaragoni.inventario.service.ModeloService;
+import br.com.pedroaragoni.inventario.dto.EquipamentoCadastroRequest;
+import br.com.pedroaragoni.inventario.exception.EquipamentoJaCadastradoException;
+import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
+import br.com.pedroaragoni.inventario.exception.ModeloNaoEncontradoException;
+import br.com.pedroaragoni.inventario.exception.LocalizacaoNaoEncontradaException;
 
 @Controller
 public class EquipamentoPaginaController {
 
     private final EquipamentoService equipamentoService;
     private final LocalizacaoService localizacaoService;
+    private final ModeloService modeloService;
 
     public EquipamentoPaginaController(
             EquipamentoService equipamentoService,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            ModeloService modeloService) {
 
         this.equipamentoService = equipamentoService;
         this.localizacaoService = localizacaoService;
+        this.modeloService = modeloService;
     }
 
     @GetMapping("/inventario")
@@ -210,5 +219,74 @@ public class EquipamentoPaginaController {
         );
 
         return "redirect:/inventario/" + id;
+    }
+
+    @GetMapping("/inventario/novo")
+    public String exibirFormularioCadastro(Model model) {
+
+        model.addAttribute(
+                "cadastro",
+                new EquipamentoCadastroRequest(
+                        "",
+                        null,
+                        null,
+                        StatusFuncionamento.OK,
+                        ""
+                )
+        );
+
+        model.addAttribute("modelos", modeloService.listarAtivos());
+        model.addAttribute("localizacoes", localizacaoService.listarAtivas());
+
+        return "equipamentos/cadastro";
+    }
+
+    @PostMapping("/inventario/novo")
+    public String cadastrarEquipamento(
+            @Valid @ModelAttribute("cadastro")
+            EquipamentoCadastroRequest request,
+            BindingResult resultado,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (!resultado.hasErrors()) {
+            try {
+                Equipamento equipamento = equipamentoService.cadastrar(
+                        request.numeroSerie(),
+                        request.modeloId(),
+                        request.localizacaoId(),
+                        request.statusFuncionamento(),
+                        request.observacoes()
+                );
+
+                redirectAttributes.addFlashAttribute(
+                        "sucesso",
+                        "Equipamento cadastrado com sucesso."
+                );
+
+                return "redirect:/inventario/" + equipamento.getId();
+
+            } catch (EquipamentoJaCadastradoException exception) {
+                resultado.rejectValue(
+                        "numeroSerie",
+                        "numeroSerie.duplicado",
+                        exception.getMessage()
+                );
+
+            } catch (RegistroInativoException
+                     | ModeloNaoEncontradoException
+                     | LocalizacaoNaoEncontradaException exception) {
+
+                resultado.reject(
+                        "cadastro.invalido",
+                        exception.getMessage()
+                );
+            }
+        }
+
+        model.addAttribute("modelos", modeloService.listarAtivos());
+        model.addAttribute("localizacoes", localizacaoService.listarAtivas());
+
+        return "equipamentos/cadastro";
     }
 }

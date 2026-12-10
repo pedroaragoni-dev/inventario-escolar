@@ -9,6 +9,12 @@
 <body>
     <h1>Equipamentos</h1>
 
+    <p>
+        <a th:href="@{/inventario/novo}">
+            Cadastrar equipamento
+        </a>
+    </p>
+
     <form method="get" th:action="@{/inventario}" class="filtros">
 
         <label for="codigo">Código do equipamento</label>

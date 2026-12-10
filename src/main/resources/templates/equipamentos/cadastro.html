@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastrar equipamento — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <a class="voltar" th:href="@{/inventario}">
+        ← Voltar ao inventário
+    </a>
+
+    <h1>Cadastrar equipamento</h1>
+
+    <p>O código do equipamento será gerado automaticamente.</p>
+
+    <p class="mensagem-erro"
+       th:if="${#lists.isEmpty(modelos)}">
+        Nenhum modelo ativo disponível para cadastro.
+    </p>
+
+    <p class="mensagem-erro"
+       th:if="${#lists.isEmpty(localizacoes)}">
+        Nenhuma localização ativa disponível para cadastro.
+    </p>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/novo}"
+          th:object="${cadastro}">
+
+        <div class="mensagem-erro"
+             role="alert"
+             th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="erro : ${#fields.globalErrors()}"
+               th:text="${erro}">
+            </p>
+        </div>
+
+        <label for="numeroSerie">Número de série</label>
+        <input type="text"
+               th:field="*{numeroSerie}"
+               maxlength="100"
+               required>
+
+        <p class="mensagem-erro"
+           th:if="${#fields.hasErrors('numeroSerie')}"
+           th:errors="*{numeroSerie}">
+        </p>
+
+        <label for="modeloId">Modelo</label>
+        <select th:field="*{modeloId}" required>
+            <option value="">Selecione um modelo</option>
+
+            <option th:each="modelo : ${modelos}"
+                    th:value="${modelo.id}"
+                    th:text="|${modelo.fabricante.nome} — ${modelo.nome} (${modelo.categoria.nome})|">
+            </option>
+        </select>
+
+        <p class="mensagem-erro"
+           th:if="${#fields.hasErrors('modeloId')}"
+           th:errors="*{modeloId}">
+        </p>
+
+        <label for="localizacaoId">Localização</label>
+        <select th:field="*{localizacaoId}" required>
+            <option value="">Selecione uma localização</option>
+
+            <option th:each="localizacao : ${localizacoes}"
+                    th:value="${localizacao.id}"
+                    th:text="${localizacao.nome}">
+            </option>
+        </select>
+
+        <p class="mensagem-erro"
+           th:if="${#fields.hasErrors('localizacaoId')}"
+           th:errors="*{localizacaoId}">
+        </p>
+
+        <label for="statusFuncionamento">
+            Estado de funcionamento
+        </label>
+
+        <select th:field="*{statusFuncionamento}" required>
+            <option value="">Selecione</option>
+            <option value="OK">OK</option>
+            <option value="ATENCAO">Atenção</option>
+            <option value="CRITICO">Crítico</option>
+        </select>
+
+        <p class="mensagem-erro"
+           th:if="${#fields.hasErrors('statusFuncionamento')}"
+           th:errors="*{statusFuncionamento}">
+        </p>
+
+        <label for="observacoes">Observações (opcional)</label>
+        <textarea th:field="*{observacoes}"
+                  rows="5"
+                  placeholder="Informações adicionais sobre o equipamento">
+            </textarea>
+
+        <div class="acoes-formulario">
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(modelos)
+                            or #lists.isEmpty(localizacoes)}">
+                Cadastrar equipamento
+            </button>
+
+            <a th:href="@{/inventario}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
