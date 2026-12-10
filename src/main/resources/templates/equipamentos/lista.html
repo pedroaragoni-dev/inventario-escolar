@@ -9,22 +9,78 @@
 <body>
     <h1>Equipamentos</h1>
 
+    <form method="get" th:action="@{/inventario}" class="filtros">
+
+        <label for="codigo">Código do equipamento</label>
+
+        <input type="search"
+               id="codigo"
+               name="codigo"
+               placeholder="Ex.: 1 ou EQ-1"
+               maxlength="20"
+               th:value="${codigoSelecionado}">
+
+        <label for="status">Estado de funcionamento</label>
+
+        <select id="status" name="status">
+            <option value=""
+                    th:selected="${statusSelecionado == null}">
+                Todos
+            </option>
+
+            <option value="OK"
+                    th:selected="${statusSelecionado != null
+                            and statusSelecionado.name() == 'OK'}">
+                OK
+            </option>
+
+            <option value="ATENCAO"
+                    th:selected="${statusSelecionado != null
+                            and statusSelecionado.name() == 'ATENCAO'}">
+                Atenção
+            </option>
+
+            <option value="CRITICO"
+                    th:selected="${statusSelecionado != null
+                            and statusSelecionado.name() == 'CRITICO'}">
+                Crítico
+            </option>
+        </select>
+
+        <label for="localizacaoId">Localização</label>
+
+        <select id="localizacaoId" name="localizacaoId">
+            <option value=""
+                    th:selected="${localizacaoSelecionada == null}">
+                Todas
+            </option>
+
+            <option th:each="localizacao : ${localizacoes}"
+                    th:value="${localizacao.id}"
+                    th:text="${localizacao.nome}"
+                    th:selected="${localizacao.id == localizacaoSelecionada}">
+            </option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+    </form>
+
     <p th:if="${#lists.isEmpty(equipamentos)}">
-        Nenhum equipamento cadastrado.
+        Nenhum equipamento encontrado para esta consulta.
     </p>
 
     <div class="tabela-container"
-        th:unless="${#lists.isEmpty(equipamentos)}">
+         th:unless="${#lists.isEmpty(equipamentos)}">
 
-        <table th:unless="${#lists.isEmpty(equipamentos)}">
+        <table>
             <thead>
             <tr>
-                <th>Código</th>
-                <th>Número de série</th>
-                <th>Modelo</th>
-                <th>Localização</th>
-                <th>Estado de funcionamento</th>
-                <th>Situação no inventário</th>
+                <th scope="col">Código</th>
+                <th scope="col">Número de série</th>
+                <th scope="col">Modelo</th>
+                <th scope="col">Localização</th>
+                <th scope="col">Estado de funcionamento</th>
+                <th scope="col">Situação no inventário</th>
             </tr>
             </thead>
 

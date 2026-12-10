@@ -12,7 +12,6 @@ import java.util.Locale;
 import br.com.pedroaragoni.inventario.exception.EquipamentoNaoEncontradoException;
 import java.util.List;
 import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
-import org.springframework.data.domain.Sort;
 
 @Service
 public class EquipamentoService {
@@ -32,9 +31,7 @@ public class EquipamentoService {
     }
 
     public List<Equipamento> listarTodos() {
-        return equipamentoRepository.findAll(
-                Sort.by(Sort.Direction.ASC, "identificadorInterno")
-        );
+        return equipamentoRepository.buscarFiltrados("", null, null);
     }
 
     @Transactional
@@ -63,7 +60,7 @@ public class EquipamentoService {
         }
 
         Long numero = equipamentoRepository.obterProximoNumeroCodigo();
-        String codigo = String.format(Locale.ROOT, "EQ-%06d", numero);
+        String codigo = "EQ-" + numero;
 
         Equipamento equipamento = new Equipamento(
                 codigo,
@@ -150,5 +147,40 @@ public class EquipamentoService {
 
         return equipamentoRepository
                 .findByStatusFuncionamentoAndAtivoTrue(statusFuncionamento);
+    }
+
+    public List<Equipamento> listarPorStatus(
+            StatusFuncionamento statusFuncionamento) {
+
+        return equipamentoRepository.buscarFiltrados(
+                "", statusFuncionamento, null);
+    }
+
+    public List<Equipamento> listarFiltrados(
+            String codigo,
+            StatusFuncionamento status,
+            Long localizacaoId) {
+
+        String codigoFiltro = "";
+
+        if (codigo != null && !codigo.isBlank()) {
+            codigoFiltro = codigo.strip().toUpperCase(Locale.ROOT);
+
+            if (codigoFiltro.matches("[0-9]+")) {
+                codigoFiltro = "EQ-" + codigoFiltro;
+            }
+
+            if (codigoFiltro.matches("EQ-[0-9]+")) {
+                codigoFiltro = codigoFiltro.replaceFirst(
+                        "^EQ-0+(?=[0-9])", "EQ-");
+            }
+        }
+
+        if (localizacaoId != null) {
+            localizacaoService.buscarPorId(localizacaoId);
+        }
+
+        return equipamentoRepository.buscarFiltrados(
+                codigoFiltro, status, localizacaoId);
     }
 }

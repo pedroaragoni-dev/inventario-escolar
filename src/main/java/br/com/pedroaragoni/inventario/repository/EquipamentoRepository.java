@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.Optional;
 import java.util.List;
 import br.com.pedroaragoni.inventario.model.StatusFuncionamento;
+import org.springframework.data.repository.query.Param;
 
 public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
 
@@ -24,4 +25,27 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
 
     List<Equipamento> findByStatusFuncionamentoAndAtivoTrue(
             StatusFuncionamento statusFuncionamento);
+
+    List<Equipamento> findByStatusFuncionamentoOrderByIdentificadorInternoAsc(
+            StatusFuncionamento statusFuncionamento);
+
+    List<Equipamento> findByLocalizacao_IdOrderByIdentificadorInternoAsc(
+            Long localizacaoId);
+
+    List<Equipamento> findByStatusFuncionamentoAndLocalizacao_IdOrderByIdentificadorInternoAsc(
+            StatusFuncionamento statusFuncionamento,
+            Long localizacaoId);
+
+    @Query("""
+        SELECT e FROM Equipamento e
+        WHERE (:codigo = '' OR e.identificadorInterno = :codigo)
+          AND (:status IS NULL OR e.statusFuncionamento = :status)
+          AND (:localizacaoId IS NULL OR e.localizacao.id = :localizacaoId)
+            ORDER BY LENGTH(e.identificadorInterno) ASC,
+                 e.identificadorInterno ASC
+        """)
+    List<Equipamento> buscarFiltrados(
+            @Param("codigo") String codigo,
+            @Param("status") StatusFuncionamento status,
+            @Param("localizacaoId") Long localizacaoId);
 }

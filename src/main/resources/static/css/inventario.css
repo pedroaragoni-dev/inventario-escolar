@@ -1,43 +1,83 @@
+/* Aparência geral da página */
 body {
-    margin: 0;
-    padding: 32px;
-    font-family: Arial, sans-serif;
-    color: #1e293b;
-    background-color: #f1f5f9;
+    margin: 0; /* Remove a margem padrão do navegador */
+    padding: 32px; /* Cria espaço entre o conteúdo e as bordas da página */
+    font-family: Arial, sans-serif; /* Usa Arial ou outra fonte sem serifa */
+    color: #1e293b; /* Cor padrão dos textos */
+    background-color: #f1f5f9; /* Fundo cinza-claro */
 }
 
+/* Espaçamento do título principal */
 h1 {
     margin-top: 0;
-    margin-bottom: 24px;
+    margin-bottom: 24px; /* Distância entre o título e o próximo elemento */
 }
 
+/* Recipiente que envolve a tabela */
 .tabela-container {
-    overflow-x: auto;
+    overflow-x: auto; /* Permite rolagem horizontal se a tabela não couber */
     background-color: white;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border: 1px solid #cbd5e1; /* Borda fina ao redor da tabela */
+    border-radius: 8px; /* Arredonda os cantos do recipiente */
 }
 
+/* Estrutura da tabela */
 table {
-    width: 100%;
-    border-collapse: collapse;
+    width: 100%; /* Ocupa toda a largura disponível no recipiente */
+    border-collapse: collapse; /* Une as bordas das células vizinhas */
 }
 
+/* Estilo compartilhado pelos cabeçalhos (th) e pelas células (td) */
 th,
 td {
-    padding: 14px 16px;
+    padding: 14px 16px; /* Espaço interno: vertical e horizontal */
     text-align: left;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0; /* Linha que separa os registros */
 }
 
+/* Destaca o cabeçalho da tabela */
 th {
     background-color: #e2e8f0;
 }
 
+/* Remove a linha inferior das células da última linha de dados */
 tbody tr:last-child td {
     border-bottom: none;
 }
 
+/* Destaca a linha quando o ponteiro do mouse passa sobre ela */
 tbody tr:hover {
     background-color: #f8fafc;
+}
+
+/* Organiza o rótulo, a seleção e o botão do formulário */
+.filtros {
+    display: flex; /* Distribui os elementos lado a lado */
+    align-items: center; /* Alinha os elementos verticalmente ao centro */
+    flex-wrap: wrap; /* Permite quebrar a linha quando faltar espaço */
+    gap: 12px; /* Espaço entre os elementos */
+    margin-bottom: 24px; /* Distância entre o formulário e a tabela */
+}
+
+/* Aparência compartilhada pela seleção e pelo botão */
+.filtros input,
+.filtros select,
+.filtros button {
+    padding: 10px 14px;
+    font: inherit; /* Herda as configurações de fonte do elemento pai */
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+}
+
+/* Aparência do botão Filtrar */
+.filtros button {
+    color: white;
+    background-color: #1e40af;
+    border-color: #1e40af;
+    cursor: pointer; /* Mostra o cursor de mão sobre o botão */
+}
+
+/* Escurece o botão quando o mouse passa sobre ele */
+.filtros button:hover {
+    background-color: #1e3a8a;
 }
