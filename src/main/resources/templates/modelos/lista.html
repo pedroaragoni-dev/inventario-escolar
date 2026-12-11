@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modelos — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <a class="voltar" th:href="@{/inventario}">← Voltar ao inventário</a>
+    <h1>Modelos</h1>
+
+    <p class="mensagem-sucesso" role="status"
+       th:if="${sucesso != null}" th:text="${sucesso}"></p>
+
+    <p>
+        <a th:href="@{/inventario/modelos/novo}">Cadastrar modelo</a>
+    </p>
+
+    <p th:if="${#lists.isEmpty(modelos)}">Nenhum modelo cadastrado.</p>
+
+    <div class="tabela-container" th:unless="${#lists.isEmpty(modelos)}">
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Fabricante</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="modelo : ${modelos}">
+                <td th:text="${modelo.nome}"></td>
+                <td th:text="${modelo.fabricante.nome}"></td>
+                <td th:text="${modelo.categoria.nome}"></td>
+                <td th:text="${modelo.ativo ? 'Ativo' : 'Inativo'}"></td>
+                <td>
+                    <div class="acoes-tabela">
+                        <a th:href="@{/inventario/modelos/{id}/editar(id=${modelo.id})}">
+                            Editar
+                        </a>
+
+                        <form th:if="${modelo.ativo}" method="post"
+                              th:action="@{/inventario/modelos/{id}/inativar(id=${modelo.id})}"
+                              onsubmit="return confirm('Deseja inativar este modelo? Os equipamentos já cadastrados serão preservados.');">
+                            <button type="submit" class="botao-inativar">
+                                Inativar
+                            </button>
+                        </form>
+
+                        <form th:unless="${modelo.ativo}" method="post"
+                              th:action="@{/inventario/modelos/{id}/reativar(id=${modelo.id})}">
+                            <button type="submit" class="botao-reativar">
+                                Reativar
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

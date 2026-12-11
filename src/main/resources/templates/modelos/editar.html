@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar modelo — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <h1>Editar modelo</h1>
+
+    <p>
+        Fabricante: <strong th:text="${modelo.fabricante.nome}"></strong>
+        — Categoria: <strong th:text="${modelo.categoria.nome}"></strong>
+    </p>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/modelos/{id}/editar(id=${modelo.id})}"
+          th:object="${alteracao}">
+
+        <label for="nome">Nome do modelo</label>
+        <input id="nome" type="text" th:field="*{nome}"
+               maxlength="100" required>
+
+        <p class="mensagem-erro" role="alert"
+           th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+
+        <div class="acoes-formulario">
+            <button type="submit">Salvar alterações</button>
+            <a th:href="@{/inventario/modelos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastrar modelo — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <h1>Cadastrar modelo</h1>
+
+    <p class="mensagem-erro" th:if="${#lists.isEmpty(fabricantes)}">
+        Cadastre ou reative um fabricante antes de continuar.
+    </p>
+    <p class="mensagem-erro" th:if="${#lists.isEmpty(categorias)}">
+        Cadastre ou reative uma categoria antes de continuar.
+    </p>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/modelos/novo}"
+          th:object="${cadastro}">
+
+        <div class="mensagem-erro" role="alert"
+             th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+        </div>
+
+        <label for="nome">Nome do modelo</label>
+        <input id="nome" type="text" th:field="*{nome}"
+               maxlength="100" placeholder="Ex.: N1210" required>
+
+        <p class="mensagem-erro" role="alert"
+           th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+
+        <label for="fabricanteId">Fabricante</label>
+        <select id="fabricanteId" th:field="*{fabricanteId}" required>
+            <option value="">Selecione um fabricante</option>
+            <option th:each="fabricante : ${fabricantes}"
+                    th:value="${fabricante.id}"
+                    th:text="${fabricante.nome}"></option>
+        </select>
+
+        <p class="mensagem-erro" role="alert"
+           th:if="${#fields.hasErrors('fabricanteId')}"
+           th:errors="*{fabricanteId}"></p>
+
+        <label for="categoriaId">Categoria</label>
+        <select id="categoriaId" th:field="*{categoriaId}" required>
+            <option value="">Selecione uma categoria</option>
+            <option th:each="categoria : ${categorias}"
+                    th:value="${categoria.id}"
+                    th:text="${categoria.nome}"></option>
+        </select>
+
+        <p class="mensagem-erro" role="alert"
+           th:if="${#fields.hasErrors('categoriaId')}"
+           th:errors="*{categoriaId}"></p>
+
+        <div class="acoes-formulario">
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(fabricantes)
+                        or #lists.isEmpty(categorias)}">
+                Cadastrar modelo
+            </button>
+            <a th:href="@{/inventario/modelos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
