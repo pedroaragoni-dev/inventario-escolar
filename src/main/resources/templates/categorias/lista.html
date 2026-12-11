@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categorias — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <a class="voltar" th:href="@{/inventario}">
+        ← Voltar ao inventário
+    </a>
+
+    <h1>Categorias</h1>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <p>
+        <a th:href="@{/inventario/categorias/nova}">
+            Cadastrar categoria
+        </a>
+    </p>
+
+    <p th:if="${#lists.isEmpty(categorias)}">
+        Nenhuma categoria cadastrada.
+    </p>
+
+    <div class="tabela-container"
+         th:unless="${#lists.isEmpty(categorias)}">
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Situação</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="categoria : ${categorias}">
+                <td th:text="${categoria.nome}"></td>
+                <td th:text="${categoria.ativo ? 'Ativa' : 'Inativa'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
