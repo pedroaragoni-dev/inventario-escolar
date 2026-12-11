@@ -230,3 +230,25 @@ a:hover {
 .botao-reativar:hover {
     background-color: #14532d;
 }
+
+/* Organiza as ações de cada linha da tabela */
+.acoes-tabela {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acoes-tabela form {
+    margin: 0;
+}
+
+/* Reutiliza as cores das classes botao-inativar e botao-reativar */
+.acoes-tabela button {
+    padding: 8px 12px;
+    font: inherit;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}

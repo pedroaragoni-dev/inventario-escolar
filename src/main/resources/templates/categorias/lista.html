@@ -38,13 +38,42 @@
             <tr>
                 <th scope="col">Nome</th>
                 <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
             </tr>
             </thead>
 
             <tbody>
             <tr th:each="categoria : ${categorias}">
                 <td th:text="${categoria.nome}"></td>
+
                 <td th:text="${categoria.ativo ? 'Ativa' : 'Inativa'}"></td>
+
+                <td>
+                    <div class="acoes-tabela">
+                        <a th:href="@{/inventario/categorias/{id}/editar(id=${categoria.id})}">
+                            Editar
+                        </a>
+
+                        <form th:if="${categoria.ativo}"
+                              method="post"
+                              th:action="@{/inventario/categorias/{id}/inativar(id=${categoria.id})}"
+                              onsubmit="return confirm('Deseja inativar esta categoria? Ela continuará cadastrada.');">
+
+                            <button type="submit" class="botao-inativar">
+                                Inativar
+                            </button>
+                        </form>
+
+                        <form th:unless="${categoria.ativo}"
+                              method="post"
+                              th:action="@{/inventario/categorias/{id}/reativar(id=${categoria.id})}">
+
+                            <button type="submit" class="botao-reativar">
+                                Reativar
+                            </button>
+                        </form>
+                    </div>
+                </td>
             </tr>
             </tbody>
         </table>

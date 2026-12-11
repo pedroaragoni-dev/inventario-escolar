@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastrar fabricante — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <h1>Cadastrar fabricante</h1>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/fabricantes/novo}"
+          th:object="${cadastro}">
+
+        <label for="nome">Nome do fabricante</label>
+
+        <input type="text"
+               th:field="*{nome}"
+               maxlength="100"
+               placeholder="Ex.: Positivo"
+               required>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('nome')}"
+           th:errors="*{nome}">
+        </p>
+
+        <div class="acoes-formulario">
+            <button type="submit">Cadastrar fabricante</button>
+
+            <a th:href="@{/inventario/fabricantes}">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
