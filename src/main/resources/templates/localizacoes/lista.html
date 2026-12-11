@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Localizações — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+<body>
+<main>
+    <a class="voltar" th:href="@{/inventario}">
+        ← Voltar ao inventário
+    </a>
+
+    <h1>Localizações</h1>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <p>
+        <a th:href="@{/inventario/localizacoes/nova}">
+            Cadastrar localização
+        </a>
+    </p>
+
+    <p th:if="${#lists.isEmpty(localizacoes)}">
+        Nenhuma localização cadastrada.
+    </p>
+
+    <div class="tabela-container"
+         th:unless="${#lists.isEmpty(localizacoes)}">
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="localizacao : ${localizacoes}">
+                <td th:text="${localizacao.codigo}"></td>
+                <td th:text="${localizacao.nome}"></td>
+
+                <td th:text="${#strings.isEmpty(localizacao.descricao)
+                ? 'Sem descrição' : localizacao.descricao}"></td>
+
+                <td th:text="${localizacao.ativo ? 'Ativa' : 'Inativa'}"></td>
+
+                <td>
+                    <div class="acoes-tabela">
+                        <a th:href="@{/inventario/localizacoes/{id}/editar(id=${localizacao.id})}">
+                            Editar
+                        </a>
+
+                        <form th:if="${localizacao.ativo}"
+                              method="post"
+                              th:action="@{/inventario/localizacoes/{id}/inativar(id=${localizacao.id})}"
+                              onsubmit="return confirm('Deseja inativar esta localização? Os equipamentos já vinculados permanecerão nela.');">
+
+                            <button type="submit" class="botao-inativar">
+                                Inativar
+                            </button>
+                        </form>
+
+                        <form th:unless="${localizacao.ativo}"
+                              method="post"
+                              th:action="@{/inventario/localizacoes/{id}/reativar(id=${localizacao.id})}">
+
+                            <button type="submit" class="botao-reativar">
+                                Reativar
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
