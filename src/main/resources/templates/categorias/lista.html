@@ -6,24 +6,27 @@
     <title>Categorias — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
-    <a class="voltar" th:href="@{/inventario}">
-        ← Voltar ao inventário
-    </a>
+<body class="pagina-inventario">
 
-    <h1>Categorias</h1>
+<aside th:replace="~{fragmentos/menu :: menu('categorias')}"></aside>
+
+<main class="conteudo-inventario">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Categorias</h1>
+            <p>Gerencie as categorias dos equipamentos.</p>
+        </div>
+
+        <a class="botao-primario"
+           th:href="@{/inventario/categorias/nova}">
+            + Cadastrar categoria
+        </a>
+    </header>
 
     <p class="mensagem-sucesso"
        role="status"
        th:if="${sucesso != null}"
        th:text="${sucesso}">
-    </p>
-
-    <p>
-        <a th:href="@{/inventario/categorias/nova}">
-            Cadastrar categoria
-        </a>
     </p>
 
     <p th:if="${#lists.isEmpty(categorias)}">
@@ -46,7 +49,12 @@
             <tr th:each="categoria : ${categorias}">
                 <td th:text="${categoria.nome}"></td>
 
-                <td th:text="${categoria.ativo ? 'Ativa' : 'Inativa'}"></td>
+                <td>
+                    <span class="indicador"
+                          th:classappend="${categoria.ativo ? 'indicador-ativo' : 'indicador-inativo'}"
+                          th:text="${categoria.ativo ? 'Ativa' : 'Inativa'}">
+                    </span>
+                </td>
 
                 <td>
                     <div class="acoes-tabela">

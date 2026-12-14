@@ -6,17 +6,25 @@
     <title>Modelos — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
-    <a class="voltar" th:href="@{/inventario}">← Voltar ao inventário</a>
-    <h1>Modelos</h1>
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('modelos')}"></aside>
+
+<main class="conteudo-inventario">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Modelos</h1>
+            <p>Gerencie os modelos dos equipamentos.</p>
+        </div>
+
+        <a class="botao-primario"
+           th:href="@{/inventario/modelos/novo}">
+            + Cadastrar modelo
+        </a>
+    </header>
 
     <p class="mensagem-sucesso" role="status"
        th:if="${sucesso != null}" th:text="${sucesso}"></p>
-
-    <p>
-        <a th:href="@{/inventario/modelos/novo}">Cadastrar modelo</a>
-    </p>
 
     <p th:if="${#lists.isEmpty(modelos)}">Nenhum modelo cadastrado.</p>
 
@@ -36,7 +44,14 @@
                 <td th:text="${modelo.nome}"></td>
                 <td th:text="${modelo.fabricante.nome}"></td>
                 <td th:text="${modelo.categoria.nome}"></td>
-                <td th:text="${modelo.ativo ? 'Ativo' : 'Inativo'}"></td>
+
+                <td>
+                    <span class="indicador"
+                          th:classappend="${modelo.ativo ? 'indicador-ativo' : 'indicador-inativo'}"
+                          th:text="${modelo.ativo ? 'Ativo' : 'Inativo'}">
+                    </span>
+                </td>
+
                 <td>
                     <div class="acoes-tabela">
                         <a th:href="@{/inventario/modelos/{id}/editar(id=${modelo.id})}">

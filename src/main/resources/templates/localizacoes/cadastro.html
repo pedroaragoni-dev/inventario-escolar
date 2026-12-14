@@ -6,8 +6,9 @@
     <title>Cadastrar localização — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('localizacoes')}"></aside>
+<main class="conteudo-inventario">
     <h1>Cadastrar localização</h1>
 
     <form class="cartao-detalhes formulario-edicao"

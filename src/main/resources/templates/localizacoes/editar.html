@@ -6,8 +6,9 @@
     <title>Editar localização — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('localizacoes')}"></aside>
+<main class="conteudo-inventario">
     <h1>Editar localização</h1>
 
     <p>

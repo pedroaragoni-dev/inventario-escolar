@@ -6,24 +6,27 @@
     <title>Localizações — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
-    <a class="voltar" th:href="@{/inventario}">
-        ← Voltar ao inventário
-    </a>
+<body class="pagina-inventario">
 
-    <h1>Localizações</h1>
+<aside th:replace="~{fragmentos/menu :: menu('localizacoes')}"></aside>
+
+<main class="conteudo-inventario">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Localizações</h1>
+            <p>Gerencie os locais onde os equipamentos estão armazenados.</p>
+        </div>
+
+        <a class="botao-primario"
+           th:href="@{/inventario/localizacoes/nova}">
+            + Cadastrar localização
+        </a>
+    </header>
 
     <p class="mensagem-sucesso"
        role="status"
        th:if="${sucesso != null}"
        th:text="${sucesso}">
-    </p>
-
-    <p>
-        <a th:href="@{/inventario/localizacoes/nova}">
-            Cadastrar localização
-        </a>
     </p>
 
     <p th:if="${#lists.isEmpty(localizacoes)}">
@@ -51,7 +54,12 @@
                 <td th:text="${#strings.isEmpty(localizacao.descricao)
                 ? 'Sem descrição' : localizacao.descricao}"></td>
 
-                <td th:text="${localizacao.ativo ? 'Ativa' : 'Inativa'}"></td>
+                <td>
+                    <span class="indicador"
+                          th:classappend="${localizacao.ativo ? 'indicador-ativo' : 'indicador-inativo'}"
+                          th:text="${localizacao.ativo ? 'Ativa' : 'Inativa'}">
+                    </span>
+                </td>
 
                 <td>
                     <div class="acoes-tabela">

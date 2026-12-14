@@ -6,8 +6,9 @@
     <title>Cadastrar equipamento — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('equipamentos')}"></aside>
+<main class="conteudo-inventario">
     <a class="voltar" th:href="@{/inventario}">
         ← Voltar ao inventário
     </a>

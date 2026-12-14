@@ -6,8 +6,9 @@
     <title>Editar categoria — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('categorias')}"></aside>
+<main class="conteudo-inventario">
     <h1>Editar categoria</h1>
 
     <form class="cartao-detalhes formulario-edicao"

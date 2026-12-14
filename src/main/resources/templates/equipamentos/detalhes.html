@@ -8,8 +8,9 @@
     </title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('equipamentos')}"></aside>
+<main class="conteudo-inventario">
     <a class="voltar" th:href="@{/inventario}">
         ← Voltar ao inventário
     </a>
@@ -24,19 +25,18 @@
        th:text="${sucesso}">
     </p>
 
-    <p>
-        <a th:href="@{/inventario/{id}/condicao(id=${equipamento.id})}">
+    <div class="acoes-situacao">
+
+        <a class="botao-primario"
+           th:href="@{/inventario/{id}/condicao(id=${equipamento.id})}">
             Editar estado e observações
         </a>
-    </p>
 
-    <p>
-        <a th:href="@{/inventario/{id}/localizacao(id=${equipamento.id})}">
+        <a class="botao-secundario"
+           th:href="@{/inventario/{id}/localizacao(id=${equipamento.id})}">
             Alterar localização
         </a>
-    </p>
 
-    <div class="acoes-situacao">
         <form th:if="${equipamento.ativo}"
               method="post"
               th:action="@{/inventario/{id}/inativar(id=${equipamento.id})}"
@@ -87,15 +87,26 @@
             <div>
                 <dt>Estado de funcionamento</dt>
                 <dd th:switch="${equipamento.statusFuncionamento.name()}">
-                    <span th:case="'OK'">OK</span>
-                    <span th:case="'ATENCAO'">Atenção</span>
-                    <span th:case="'CRITICO'">Crítico</span>
+        <span class="indicador indicador-ok"
+              th:case="'OK'">OK</span>
+
+                    <span class="indicador indicador-atencao"
+                          th:case="'ATENCAO'">Atenção</span>
+
+                    <span class="indicador indicador-critico"
+                          th:case="'CRITICO'">Crítico</span>
                 </dd>
             </div>
 
             <div>
                 <dt>Situação no inventário</dt>
-                <dd th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}"></dd>
+                <dd>
+                    <span class="indicador"
+                          th:classappend="${equipamento.ativo
+                              ? 'indicador-ativo' : 'indicador-inativo'}"
+                          th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}">
+                    </span>
+                </dd>
             </div>
 
             <div>

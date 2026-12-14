@@ -6,8 +6,9 @@
     <title>Editar condição — Inventário Escolar</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-<main>
+<body class="pagina-inventario">
+<aside th:replace="~{fragmentos/menu :: menu('equipamentos')}"></aside>
+<main class="conteudo-inventario">
     <h1 th:text="|Editar condição — ${equipamento.identificadorInterno}|">
         Editar condição
     </h1>

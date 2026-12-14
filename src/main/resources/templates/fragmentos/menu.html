@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside class="barra-lateral" th:fragment="menu(paginaAtual)">
+
+    <a class="marca" th:href="@{/inventario}">
+        Inventário Escolar
+        <span>Gestão de equipamentos</span>
+    </a>
+
+    <button type="button"
+            class="alternar-menu"
+            aria-controls="menu-principal"
+            aria-expanded="true">
+        Mostrar / ocultar menu
+    </button>
+
+    <nav id="menu-principal" class="menu-principal"
+         aria-label="Navegação principal">
+
+        <a th:href="@{/inventario}"
+           th:attr="aria-current=${paginaAtual == 'equipamentos' ? 'page' : null}">
+            Equipamentos
+        </a>
+
+        <a th:href="@{/inventario/modelos}"
+           th:attr="aria-current=${paginaAtual == 'modelos' ? 'page' : null}">
+            Modelos
+        </a>
+
+        <a th:href="@{/inventario/categorias}"
+           th:attr="aria-current=${paginaAtual == 'categorias' ? 'page' : null}">
+            Categorias
+        </a>
+
+        <a th:href="@{/inventario/fabricantes}"
+           th:attr="aria-current=${paginaAtual == 'fabricantes' ? 'page' : null}">
+            Fabricantes
+        </a>
+
+        <a th:href="@{/inventario/localizacoes}"
+           th:attr="aria-current=${paginaAtual == 'localizacoes' ? 'page' : null}">
+            Localizações
+        </a>
+
+    </nav>
+
+    <script>
+        const botaoMenu = document.querySelector(".alternar-menu");
+        const menu = document.querySelector("#menu-principal");
+        const telaPequena = window.matchMedia("(max-width: 900px)");
+
+        // Atualiza a visibilidade e o texto do botão.
+        function atualizarMenu(aberto) {
+            menu.classList.toggle("menu-fechado", !aberto);
+            botaoMenu.setAttribute("aria-expanded", String(aberto));
+            botaoMenu.textContent = aberto ? "Fechar menu" : "Abrir menu";
+        }
+
+        // Inicia fechado no celular e aberto no computador.
+        atualizarMenu(!telaPequena.matches);
+
+        // Permite abrir e fechar o menu manualmente.
+        botaoMenu.addEventListener("click", () => {
+            const aberto = botaoMenu.getAttribute("aria-expanded") === "true";
+            atualizarMenu(!aberto);
+        });
+
+        // Ajusta o menu quando a largura da janela muda de faixa.
+        telaPequena.addEventListener("change", () => {
+            atualizarMenu(!telaPequena.matches);
+        });
+    </script>-ç
+</aside>
+
+</body>
+</html>

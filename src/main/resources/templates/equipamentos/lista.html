@@ -6,127 +6,166 @@
     <title>Inventário Escolar — Equipamentos</title>
     <link rel="stylesheet" th:href="@{/css/inventario.css}">
 </head>
-<body>
-    <h1>Equipamentos</h1>
+<body class="pagina-inventario">
+    <a class="pular-conteudo" href="#conteudo">Ir para o conteúdo</a>
 
-    <p>
-        <a th:href="@{/inventario/novo}">
-            Cadastrar equipamento
-        </a>
-    </p>
+    <aside th:replace="~{fragmentos/menu :: menu('equipamentos')}"></aside>
 
-    <p>
-        <a th:href="@{/inventario/categorias}">
-            Gerenciar categorias
-        </a>
-    </p>
+    <main id="conteudo" class="conteudo-inventario">
+        <header class="cabecalho-pagina">
+            <div>
+                <h1>Equipamentos</h1>
+                <p>Consulte e gerencie os equipamentos da escola.</p>
+            </div>
 
-    <p>
-        <a th:href="@{/inventario/fabricantes}">
-            Gerenciar fabricantes
-        </a>
-    </p>
+            <a class="botao-primario" th:href="@{/inventario/novo}">
+                + Cadastrar equipamento
+            </a>
+        </header>
 
-    <p>
-        <a th:href="@{/inventario/localizacoes}">
-            Gerenciar localizações
-        </a>
-    </p>
+        <section class="painel-filtros" aria-labelledby="titulo-filtros">
+            <h2 id="titulo-filtros">Buscar equipamentos</h2>
 
-    <p>
-        <a th:href="@{/inventario/modelos}">Gerenciar modelos</a>
-    </p>
+            <form method="get" th:action="@{/inventario}" class="filtros">
+                <div class="campo-filtro">
+                    <label for="codigo">Código do equipamento</label>
+                    <input type="search"
+                           id="codigo"
+                           name="codigo"
+                           placeholder="Ex.: 1 ou EQ-1"
+                           maxlength="20"
+                           th:value="${codigoSelecionado}">
+                </div>
 
-    <form method="get" th:action="@{/inventario}" class="filtros">
+                <div class="campo-filtro">
+                    <label for="status">Estado de funcionamento</label>
+                    <select id="status" name="status">
+                        <option value=""
+                                th:selected="${statusSelecionado == null}">
+                            Todos
+                        </option>
+                        <option value="OK"
+                                th:selected="${statusSelecionado != null
+                                        and statusSelecionado.name() == 'OK'}">
+                            OK
+                        </option>
+                        <option value="ATENCAO"
+                                th:selected="${statusSelecionado != null
+                                        and statusSelecionado.name() == 'ATENCAO'}">
+                            Atenção
+                        </option>
+                        <option value="CRITICO"
+                                th:selected="${statusSelecionado != null
+                                        and statusSelecionado.name() == 'CRITICO'}">
+                            Crítico
+                        </option>
+                    </select>
+                </div>
 
-        <label for="codigo">Código do equipamento</label>
+                <div class="campo-filtro">
+                    <label for="localizacaoId">Localização</label>
+                    <select id="localizacaoId" name="localizacaoId">
+                        <option value=""
+                                th:selected="${localizacaoSelecionada == null}">
+                            Todas
+                        </option>
+                        <option th:each="localizacao : ${localizacoes}"
+                                th:value="${localizacao.id}"
+                                th:text="${localizacao.nome}"
+                                th:selected="${localizacao.id == localizacaoSelecionada}">
+                        </option>
+                    </select>
+                </div>
 
-        <input type="search"
-               id="codigo"
-               name="codigo"
-               placeholder="Ex.: 1 ou EQ-1"
-               maxlength="20"
-               th:value="${codigoSelecionado}">
-
-        <label for="status">Estado de funcionamento</label>
-
-        <select id="status" name="status">
-            <option value=""
-                    th:selected="${statusSelecionado == null}">
-                Todos
-            </option>
-
-            <option value="OK"
-                    th:selected="${statusSelecionado != null
-                            and statusSelecionado.name() == 'OK'}">
-                OK
-            </option>
-
-            <option value="ATENCAO"
-                    th:selected="${statusSelecionado != null
-                            and statusSelecionado.name() == 'ATENCAO'}">
-                Atenção
-            </option>
-
-            <option value="CRITICO"
-                    th:selected="${statusSelecionado != null
-                            and statusSelecionado.name() == 'CRITICO'}">
-                Crítico
-            </option>
-        </select>
-
-        <label for="localizacaoId">Localização</label>
-
-        <select id="localizacaoId" name="localizacaoId">
-            <option value=""
-                    th:selected="${localizacaoSelecionada == null}">
-                Todas
-            </option>
-
-            <option th:each="localizacao : ${localizacoes}"
-                    th:value="${localizacao.id}"
-                    th:text="${localizacao.nome}"
-                    th:selected="${localizacao.id == localizacaoSelecionada}">
-            </option>
-        </select>
-
-        <button type="submit">Filtrar</button>
-    </form>
-
-    <p th:if="${#lists.isEmpty(equipamentos)}">
-        Nenhum equipamento encontrado para esta consulta.
-    </p>
-
-    <div class="tabela-container"
-         th:unless="${#lists.isEmpty(equipamentos)}">
-
-        <table>
-            <thead>
-            <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Número de série</th>
-                <th scope="col">Modelo</th>
-                <th scope="col">Localização</th>
-                <th scope="col">Estado de funcionamento</th>
-                <th scope="col">Situação no inventário</th>
-            </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="equipamento : ${equipamentos}">
-                <td>
-                    <a th:href="@{/inventario/{id}(id=${equipamento.id})}"
-                       th:text="${equipamento.identificadorInterno}">
+                <div class="acoes-filtros">
+                    <button type="submit">Filtrar</button>
+                    <a class="botao-secundario" th:href="@{/inventario}">
+                        Limpar filtros
                     </a>
-                </td>
-                <td th:text="${equipamento.numeroSerie}"></td>
-                <td th:text="${equipamento.modelo.nome}"></td>
-                <td th:text="${equipamento.localizacao.nome}"></td>
-                <td th:text="${equipamento.statusFuncionamento}"></td>
-                <td th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+                </div>
+            </form>
+        </section>
+
+        <section aria-labelledby="titulo-resultados">
+            <div class="cabecalho-resultados">
+                <h2 id="titulo-resultados">Resultados</h2>
+                <span th:text="|Registros encontrados: ${#lists.size(equipamentos)}|">
+                        Registros encontrados: 0
+                    </span>
+            </div>
+
+            <div class="estado-vazio"
+                 th:if="${#lists.isEmpty(equipamentos)}">
+                <h3>Nenhum equipamento encontrado</h3>
+                <p>Altere os filtros ou cadastre um equipamento.</p>
+                <a th:href="@{/inventario}">Limpar filtros</a>
+            </div>
+
+            <div class="tabela-container"
+                 th:unless="${#lists.isEmpty(equipamentos)}"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Lista de equipamentos">
+                <table>
+                    <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Número de série</th>
+                        <th scope="col">Modelo</th>
+                        <th scope="col">Localização</th>
+                        <th scope="col">Funcionamento</th>
+                        <th scope="col">Situação</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="equipamento : ${equipamentos}">
+                        <td>
+                            <a class="codigo-equipamento"
+                               th:href="@{/inventario/{id}(id=${equipamento.id})}"
+                               th:text="${equipamento.identificadorInterno}">
+                            </a>
+                        </td>
+                        <td th:text="${equipamento.numeroSerie}"></td>
+                        <td th:text="${equipamento.modelo.nome}"></td>
+                        <td th:text="${equipamento.localizacao.nome}"></td>
+                        <td>
+                                    <span class="indicador"
+                                          th:classappend="${equipamento.statusFuncionamento.name() == 'OK'
+                                              ? 'indicador-ok'
+                                              : (equipamento.statusFuncionamento.name() == 'ATENCAO'
+                                                  ? 'indicador-atencao' : 'indicador-critico')}"
+                                          th:text="${equipamento.statusFuncionamento.name() == 'OK'
+                                              ? 'OK'
+                                              : (equipamento.statusFuncionamento.name() == 'ATENCAO'
+                                                  ? 'Atenção' : 'Crítico')}">
+                                    </span>
+                        </td>
+                        <td>
+                                    <span class="indicador"
+                                          th:classappend="${equipamento.ativo
+                                              ? 'indicador-ativo' : 'indicador-inativo'}"
+                                          th:text="${equipamento.ativo ? 'Ativo' : 'Inativo'}">
+                                    </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Em telas pequenas, permite mostrar ou ocultar a navegação.
+        const botaoMenu = document.querySelector(".alternar-menu");
+        const menu = document.querySelector("#menu-principal");
+
+        botaoMenu.addEventListener("click", () => {
+            const aberto = botaoMenu.getAttribute("aria-expanded") === "true";
+
+            botaoMenu.setAttribute("aria-expanded", String(!aberto));
+            menu.classList.toggle("menu-fechado", aberto);
+        });
+    </script>
 </body>
 </html>
