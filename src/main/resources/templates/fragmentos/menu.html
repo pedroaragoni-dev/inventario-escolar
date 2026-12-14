@@ -4,7 +4,7 @@
 
 <aside class="barra-lateral" th:fragment="menu(paginaAtual)">
 
-    <a class="marca" th:href="@{/inventario}">
+    <a class="marca" th:href="@{/inventario/dashboard}">
         Inventário Escolar
         <span>Gestão de equipamentos</span>
     </a>
@@ -18,6 +18,11 @@
 
     <nav id="menu-principal" class="menu-principal"
          aria-label="Navegação principal">
+
+        <a th:href="@{/inventario/dashboard}"
+           th:attr="aria-current=${paginaAtual == 'dashboard' ? 'page' : null}">
+            Visão geral
+        </a>
 
         <a th:href="@{/inventario}"
            th:attr="aria-current=${paginaAtual == 'equipamentos' ? 'page' : null}">
@@ -71,7 +76,7 @@
         telaPequena.addEventListener("change", () => {
             atualizarMenu(!telaPequena.matches);
         });
-    </script>-ç
+    </script>
 </aside>
 
 </body>

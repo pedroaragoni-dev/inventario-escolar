@@ -37,43 +37,77 @@
                            th:value="${codigoSelecionado}">
                 </div>
 
-                <div class="campo-filtro">
-                    <label for="status">Estado de funcionamento</label>
-                    <select id="status" name="status">
-                        <option value=""
-                                th:selected="${statusSelecionado == null}">
-                            Todos
-                        </option>
-                        <option value="OK"
-                                th:selected="${statusSelecionado != null
-                                        and statusSelecionado.name() == 'OK'}">
+                <fieldset class="filtro-estados">
+
+                    <legend>Estado de funcionamento</legend>
+
+                    <div class="opcoes-estados">
+
+                        <label class="opcao-estado opcao-ok">
+                            <input type="checkbox"
+                                   name="status"
+                                   value="OK"
+                                   th:checked="${statusSelecionados.contains('OK')}">
                             OK
-                        </option>
-                        <option value="ATENCAO"
-                                th:selected="${statusSelecionado != null
-                                        and statusSelecionado.name() == 'ATENCAO'}">
+                        </label>
+
+                        <label class="opcao-estado opcao-atencao">
+                            <input type="checkbox"
+                                   name="status"
+                                   value="ATENCAO"
+                                   th:checked="${statusSelecionados.contains('ATENCAO')}">
                             Atenção
-                        </option>
-                        <option value="CRITICO"
-                                th:selected="${statusSelecionado != null
-                                        and statusSelecionado.name() == 'CRITICO'}">
+                        </label>
+
+                        <label class="opcao-estado opcao-critico">
+                            <input type="checkbox"
+                                   name="status"
+                                   value="CRITICO"
+                                   th:checked="${statusSelecionados.contains('CRITICO')}">
                             Crítico
-                        </option>
-                    </select>
-                </div>
+                        </label>
+
+                    </div>
+
+                </fieldset>
 
                 <div class="campo-filtro">
                     <label for="localizacaoId">Localização</label>
+
                     <select id="localizacaoId" name="localizacaoId">
                         <option value=""
                                 th:selected="${localizacaoSelecionada == null}">
                             Todas
                         </option>
+
                         <option th:each="localizacao : ${localizacoes}"
                                 th:value="${localizacao.id}"
                                 th:text="${localizacao.nome}"
                                 th:selected="${localizacao.id == localizacaoSelecionada}">
                         </option>
+                    </select>
+                </div>
+
+                <div class="campo-filtro">
+                    <label for="ativo">Situação</label>
+
+                    <select id="ativo" name="ativo">
+
+                        <option value=""
+                                th:selected="${ativoSelecionado == null}">
+                            Todos
+                        </option>
+
+                        <option value="true"
+                                th:selected="${ativoSelecionado == true}">
+                            Ativos
+                        </option>
+
+                        <option value="false"
+                                th:selected="${ativoSelecionado == false}">
+                            Inativos
+                        </option>
+
                     </select>
                 </div>
 

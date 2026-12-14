@@ -1039,3 +1039,272 @@ tbody tr:hover {
         font-size: 14px;
     }
 }
+
+/* ==========================================
+   DASHBOARD — VISÃO GERAL
+   ========================================== */
+
+/* Distribui os indicadores em três colunas */
+.dashboard-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Aparência dos cartões de indicadores */
+.dashboard-cartao {
+    padding: 24px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #1e293b;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+/* Título de cada indicador */
+.dashboard-cartao h2,
+.dashboard-cartao h3 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* Número principal do indicador */
+.dashboard-cartao strong {
+    display: block;
+    font-size: 36px;
+    color: #1e293b;
+}
+
+/* Equipamentos ativos */
+.cartao-ativos {
+    border-top-color: #2563eb;
+}
+
+.cartao-ativos strong {
+    color: #1d4ed8;
+}
+
+/* Equipamentos inativos */
+.cartao-inativos {
+    border-top-color: #94a3b8;
+}
+
+.cartao-inativos strong {
+    color: #64748b;
+}
+
+/* Equipamentos funcionando normalmente */
+.cartao-ok {
+    border-top-color: #16a34a;
+}
+
+.cartao-ok strong {
+    color: #15803d;
+}
+
+/* Equipamentos que precisam de atenção */
+.cartao-atencao {
+    border-top-color: #eab308;
+}
+
+.cartao-atencao strong {
+    color: #a16207;
+}
+
+/* Equipamentos em estado crítico */
+.cartao-critico {
+    border-top-color: #dc2626;
+}
+
+.cartao-critico strong {
+    color: #b91c1c;
+}
+
+/* Espaçamento entre as seções */
+.dashboard-secao {
+    margin-top: 36px;
+}
+
+/* Título das seções */
+.dashboard-secao > h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+/* Descrição das seções */
+.dashboard-secao > p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* A tabela do Dashboard possui apenas duas colunas */
+.pagina-inventario .dashboard-tabela {
+    min-width: 0;
+}
+
+/* Alinha as quantidades à direita */
+.dashboard-tabela th:last-child,
+.dashboard-tabela td:last-child {
+    text-align: right;
+}
+
+/* Adaptação dos cartões para telas pequenas */
+@media (max-width: 700px) {
+    .dashboard-indicadores {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .dashboard-cartao {
+        padding: 20px;
+    }
+
+    .dashboard-cartao strong {
+        font-size: 30px;
+    }
+
+    .dashboard-secao {
+        margin-top: 28px;
+    }
+}
+
+/* ==========================================
+   INTERATIVIDADE DO DASHBOARD
+   ========================================== */
+
+/* Transforma os cartões em links clicáveis */
+a.dashboard-cartao {
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Eleva levemente o cartão ao passar o mouse */
+a.dashboard-cartao:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+}
+
+/* Efeito ao pressionar o cartão */
+a.dashboard-cartao:active {
+    transform: translateY(0);
+}
+
+/* Respeita a preferência por movimentos reduzidos */
+@media (prefers-reduced-motion: reduce) {
+    a.dashboard-cartao {
+        transition: none;
+    }
+
+    a.dashboard-cartao:hover {
+        transform: none;
+    }
+}
+
+/* ==========================================
+   FILTRO DE MÚLTIPLOS ESTADOS
+   ========================================== */
+
+/* Agrupa as opções de funcionamento */
+.filtro-estados {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* Título do grupo */
+.filtro-estados legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Organiza as opções horizontalmente */
+.opcoes-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Aparência individual das opções */
+.opcao-estado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Tamanho das caixas de seleção */
+.opcao-estado input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* Efeito ao passar o mouse */
+.opcao-estado:hover {
+    background-color: #f1f5f9;
+}
+
+/* Estado OK selecionado */
+.opcao-ok:has(input:checked) {
+    color: #166534;
+    background-color: #dcfce7;
+    border-color: #86efac;
+}
+
+.opcao-ok input {
+    accent-color: #15803d;
+}
+
+/* Estado Atenção selecionado */
+.opcao-atencao:has(input:checked) {
+    color: #854d0e;
+    background-color: #fef9c3;
+    border-color: #fde047;
+}
+
+.opcao-atencao input {
+    accent-color: #a16207;
+}
+
+/* Estado Crítico selecionado */
+.opcao-critico:has(input:checked) {
+    color: #991b1b;
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.opcao-critico input {
+    accent-color: #b91c1c;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 540px) {
+    .filtro-estados {
+        flex-basis: 100%;
+    }
+
+    .opcao-estado {
+        flex: 1;
+    }
+}

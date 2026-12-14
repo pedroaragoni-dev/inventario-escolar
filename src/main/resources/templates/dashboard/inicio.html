@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventário Escolar — Visão geral</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('dashboard')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Visão geral</h1>
+            <p>Acompanhe a situação dos equipamentos da escola.</p>
+        </div>
+
+        <a class="botao-primario" th:href="@{/inventario/novo}">
+            + Cadastrar equipamento
+        </a>
+    </header>
+
+    <section class="dashboard-indicadores"
+             aria-label="Resumo do inventário">
+
+        <a class="dashboard-cartao"
+           th:href="@{/inventario}">
+            <h2>Total de equipamentos</h2>
+            <strong th:text="${resumo.totalEquipamentos}"></strong>
+        </a>
+
+        <a class="dashboard-cartao cartao-ativos"
+           th:href="@{/inventario(ativo=true)}">
+            <h2>Equipamentos ativos</h2>
+            <strong th:text="${resumo.equipamentosAtivos}"></strong>
+        </a>
+
+        <a class="dashboard-cartao cartao-inativos"
+           th:href="@{/inventario(ativo=false)}">
+            <h2>Equipamentos inativos</h2>
+            <strong th:text="${resumo.equipamentosInativos}"></strong>
+        </a>
+
+    </section>
+
+    <section class="dashboard-secao">
+
+        <h2>Estado de funcionamento</h2>
+        <p>Considera somente os equipamentos ativos.</p>
+
+        <div class="dashboard-indicadores">
+
+            <a class="dashboard-cartao cartao-ok"
+               th:href="@{/inventario(status='OK',ativo=true)}">
+                <h3>Funcionando normalmente</h3>
+                <strong th:text="${resumo.equipamentosOk}"></strong>
+            </a>
+
+            <a class="dashboard-cartao cartao-atencao"
+               th:href="@{/inventario(status='ATENCAO',ativo=true)}">
+                <h3>Em atenção</h3>
+                <strong th:text="${resumo.equipamentosAtencao}"></strong>
+            </a>
+
+            <a class="dashboard-cartao cartao-critico"
+               th:href="@{/inventario(status='CRITICO',ativo=true)}">
+                <h3>Estado crítico</h3>
+                <strong th:text="${resumo.equipamentosCriticos}"></strong>
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-secao">
+
+        <h2>Equipamentos por localização</h2>
+        <p>Distribuição dos equipamentos ativos nas localizações ativas.</p>
+
+        <div class="tabela-container"
+             th:unless="${#lists.isEmpty(localizacoes)}">
+
+            <table class="dashboard-tabela">
+
+                <thead>
+                <tr>
+                    <th scope="col">Localização</th>
+                    <th scope="col">Quantidade</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="localizacao : ${localizacoes}">
+
+                    <td>
+                        <a class="codigo-equipamento"
+                           th:href="@{/inventario(localizacaoId=${localizacao.localizacaoId},ativo=true)}"
+                           th:text="${localizacao.nome}">
+                        </a>
+                    </td>
+
+                    <td>
+                        <strong th:text="${localizacao.quantidade}">
+                        </strong>
+                    </td>
+
+                </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="estado-vazio"
+             th:if="${#lists.isEmpty(localizacoes)}">
+
+            <p>Nenhuma localização ativa encontrada.</p>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -22,6 +22,7 @@ import br.com.pedroaragoni.inventario.exception.EquipamentoJaCadastradoException
 import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
 import br.com.pedroaragoni.inventario.exception.ModeloNaoEncontradoException;
 import br.com.pedroaragoni.inventario.exception.LocalizacaoNaoEncontradaException;
+import java.util.List;
 
 @Controller
 public class EquipamentoPaginaController {
@@ -44,26 +45,48 @@ public class EquipamentoPaginaController {
     public String exibirInventario(
             @RequestParam(name = "codigo", required = false)
             String codigo,
+
             @RequestParam(name = "status", required = false)
-            StatusFuncionamento status,
+            List<StatusFuncionamento> status,
+
             @RequestParam(name = "localizacaoId", required = false)
             Long localizacaoId,
+
+            @RequestParam(name = "ativo", required = false)
+            Boolean ativo,
+
             Model model) {
 
+        // Remove valores nulos antes de utilizar a lista.
+        status = status == null
+                ? List.of()
+                : status.stream()
+                .filter(java.util.Objects::nonNull)
+                .toList();
+
+        // Busca os equipamentos conforme os filtros.
         model.addAttribute(
                 "equipamentos",
                 equipamentoService.listarFiltrados(
-                        codigo, status, localizacaoId)
+                        codigo, status, localizacaoId, ativo)
         );
 
+        // Carrega as localizações disponíveis.
         model.addAttribute(
                 "localizacoes",
                 localizacaoService.listarTodas()
         );
 
+        // Prepara os estados selecionados para o HTML.
+        List<String> statusSelecionados = status.stream()
+                .map(StatusFuncionamento::name)
+                .toList();
+
+        // Mantém os filtros preenchidos após a pesquisa.
         model.addAttribute("codigoSelecionado", codigo);
-        model.addAttribute("statusSelecionado", status);
+        model.addAttribute("statusSelecionados", statusSelecionados);
         model.addAttribute("localizacaoSelecionada", localizacaoId);
+        model.addAttribute("ativoSelecionado", ativo);
 
         return "equipamentos/lista";
     }

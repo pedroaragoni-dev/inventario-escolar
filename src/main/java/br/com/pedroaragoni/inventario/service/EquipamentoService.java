@@ -12,6 +12,8 @@ import java.util.Locale;
 import br.com.pedroaragoni.inventario.exception.EquipamentoNaoEncontradoException;
 import java.util.List;
 import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
+import br.com.pedroaragoni.inventario.dto.DashboardResumoResponse;
+import br.com.pedroaragoni.inventario.dto.DashboardLocalizacaoResponse;
 
 @Service
 public class EquipamentoService {
@@ -31,7 +33,12 @@ public class EquipamentoService {
     }
 
     public List<Equipamento> listarTodos() {
-        return equipamentoRepository.buscarFiltrados("", null, null);
+        return equipamentoRepository.buscarFiltrados(
+                "",
+                List.of(StatusFuncionamento.values()),
+                null,
+                null
+        );
     }
 
     @Transactional
@@ -153,13 +160,18 @@ public class EquipamentoService {
             StatusFuncionamento statusFuncionamento) {
 
         return equipamentoRepository.buscarFiltrados(
-                "", statusFuncionamento, null);
+                "",
+                List.of(statusFuncionamento),
+                null,
+                null
+        );
     }
 
     public List<Equipamento> listarFiltrados(
             String codigo,
-            StatusFuncionamento status,
-            Long localizacaoId) {
+            List<StatusFuncionamento> status,
+            Long localizacaoId,
+            Boolean ativo) {
 
         String codigoFiltro = "";
 
@@ -180,7 +192,56 @@ public class EquipamentoService {
             localizacaoService.buscarPorId(localizacaoId);
         }
 
+        // Se nenhum estado for selecionado, considera todos.
+        List<StatusFuncionamento> statusFiltro =
+                (status == null || status.isEmpty())
+                        ? List.of(StatusFuncionamento.values())
+                        : status;
+
         return equipamentoRepository.buscarFiltrados(
-                codigoFiltro, status, localizacaoId);
+                codigoFiltro,
+                statusFiltro,
+                localizacaoId,
+                ativo
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardResumoResponse obterResumoDashboard() {
+
+        long total = equipamentoRepository.count();
+
+        long ativos = equipamentoRepository.countByAtivoTrue();
+
+        long inativos = equipamentoRepository.countByAtivoFalse();
+
+        long ok = equipamentoRepository
+                .countByStatusFuncionamentoAndAtivoTrue(
+                        StatusFuncionamento.OK);
+
+        long atencao = equipamentoRepository
+                .countByStatusFuncionamentoAndAtivoTrue(
+                        StatusFuncionamento.ATENCAO);
+
+        long criticos = equipamentoRepository
+                .countByStatusFuncionamentoAndAtivoTrue(
+                        StatusFuncionamento.CRITICO);
+
+        return new DashboardResumoResponse(
+                total,
+                ativos,
+                inativos,
+                ok,
+                atencao,
+                criticos
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<DashboardLocalizacaoResponse>
+    obterResumoPorLocalizacao() {
+
+        return equipamentoRepository
+                .contarEquipamentosPorLocalizacao();
     }
 }
