@@ -1308,3 +1308,38 @@ a.dashboard-cartao:active {
         flex: 1;
     }
 }
+
+/* ==========================================
+   HISTÓRICO DE MOVIMENTAÇÕES
+   ========================================== */
+
+/* Separa o histórico dos dados do equipamento */
+.historico-movimentacoes {
+    max-width: 1100px;
+    margin-top: 36px;
+}
+
+/* Título da seção */
+.historico-movimentacoes h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: #1e293b;
+}
+
+/* Descrição do histórico */
+.descricao-historico {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: #64748b;
+}
+
+/* Ajusta a largura mínima da tabela */
+.pagina-inventario .historico-movimentacoes table {
+    min-width: 520px;
+}
+
+/* Mantém data e horário na mesma linha */
+.historico-movimentacoes td:first-child {
+    white-space: nowrap;
+    font-weight: bold;
+}

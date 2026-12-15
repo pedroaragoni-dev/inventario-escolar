@@ -101,6 +101,11 @@ public class EquipamentoPaginaController {
                 equipamentoService.buscarPorId(id)
         );
 
+        model.addAttribute(
+                "movimentacoes",
+                equipamentoService.listarMovimentacoes(id)
+        );
+
         return "equipamentos/detalhes";
     }
 

@@ -14,6 +14,8 @@ import java.util.List;
 import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
 import br.com.pedroaragoni.inventario.dto.DashboardResumoResponse;
 import br.com.pedroaragoni.inventario.dto.DashboardLocalizacaoResponse;
+import br.com.pedroaragoni.inventario.model.MovimentacaoEquipamento;
+import br.com.pedroaragoni.inventario.repository.MovimentacaoEquipamentoRepository;
 
 @Service
 public class EquipamentoService {
@@ -21,15 +23,18 @@ public class EquipamentoService {
     private final EquipamentoRepository equipamentoRepository;
     private final ModeloService modeloService;
     private final LocalizacaoService localizacaoService;
+    private final MovimentacaoEquipamentoRepository movimentacaoRepository;
 
     public EquipamentoService(
             EquipamentoRepository equipamentoRepository,
             ModeloService modeloService,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            MovimentacaoEquipamentoRepository movimentacaoRepository) {
 
         this.equipamentoRepository = equipamentoRepository;
         this.modeloService = modeloService;
         this.localizacaoService = localizacaoService;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
     public List<Equipamento> listarTodos() {
@@ -106,16 +111,48 @@ public class EquipamentoService {
 
     @Transactional
     public Equipamento alterarLocalizacao(Long id, Long localizacaoId) {
-        Equipamento equipamento = buscarPorId(id);
-        Localizacao localizacao = localizacaoService.buscarPorId(localizacaoId);
 
-        if (!localizacao.isAtivo()) {
+        Equipamento equipamento = buscarPorId(id);
+
+        Localizacao origem = equipamento.getLocalizacao();
+        Localizacao destino = localizacaoService.buscarPorId(localizacaoId);
+
+        // Impede transferências para localizações inativas.
+        if (!destino.isAtivo()) {
             throw new RegistroInativoException(
                     "Não é possível transferir equipamento para localização inativa");
         }
 
-        equipamento.alterarLocalizacao(localizacao);
+        // Evita registrar uma movimentação sem mudança de local.
+        if (origem.getId().equals(destino.getId())) {
+            return equipamento;
+        }
+
+        // Cria o registro histórico da transferência.
+        MovimentacaoEquipamento movimentacao =
+                new MovimentacaoEquipamento(
+                        equipamento,
+                        origem,
+                        destino
+                );
+
+        // Atualiza a localização atual.
+        equipamento.alterarLocalizacao(destino);
+
+        // Salva a movimentação.
+        movimentacaoRepository.save(movimentacao);
+
         return equipamentoRepository.save(equipamento);
+    }
+
+    // Consulta o histórico de movimentações do equipamento.
+    @Transactional(readOnly = true)
+    public List<MovimentacaoEquipamento> listarMovimentacoes(
+            Long equipamentoId) {
+
+        return movimentacaoRepository
+                .findByEquipamento_IdOrderByDataMovimentacaoDescIdDesc(
+                        equipamentoId);
     }
 
     @Transactional

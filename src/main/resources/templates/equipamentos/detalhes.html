@@ -130,6 +130,55 @@
                    : equipamento.observacoes}">
         </p>
     </section>
+
+    <section class="historico-movimentacoes">
+
+        <h2>Histórico de movimentações</h2>
+
+        <p class="descricao-historico">
+            Acompanhe as transferências deste equipamento.
+        </p>
+
+        <div class="estado-vazio"
+             th:if="${#lists.isEmpty(movimentacoes)}">
+
+            <p>Nenhuma movimentação registrada.</p>
+
+        </div>
+
+        <div class="tabela-container"
+             th:unless="${#lists.isEmpty(movimentacoes)}">
+
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Data e hora</th>
+                    <th scope="col">Origem</th>
+                    <th scope="col">Destino</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="movimentacao : ${movimentacoes}">
+
+                    <td th:text="${#temporals.format(
+                    movimentacao.dataMovimentacao,
+                    'dd/MM/yyyy HH:mm')}">
+                    </td>
+
+                    <td th:text="${movimentacao.origem.nome}">
+                    </td>
+
+                    <td th:text="${movimentacao.destino.nome}">
+                    </td>
+
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
 </main>
 </body>
 </html>
