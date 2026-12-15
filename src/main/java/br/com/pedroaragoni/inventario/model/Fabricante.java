@@ -11,7 +11,12 @@ public class Fabricante {
     @Column(name = "id_fabricante")
     private Long id;
 
-    @Column(name = "nome", nullable = false, unique = true,
+    // Escola à qual o fabricante pertence.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_escola", nullable = false, updatable = false)
+    private Escola escola;
+
+    @Column(name = "nome", nullable = false,
     length = 100)
     private String nome;
 
@@ -21,8 +26,9 @@ public class Fabricante {
     protected Fabricante() {
     }
 
-    public Fabricante(String nome) {
+    public Fabricante(String nome, Escola escola) {
         this.nome = nome;
+        this.escola = escola;
     }
 
     public String getNome() {
@@ -31,6 +37,10 @@ public class Fabricante {
 
     public Long getId() {
         return id;
+    }
+
+    public Escola getEscola() {
+        return escola;
     }
 
     public boolean isAtivo() {

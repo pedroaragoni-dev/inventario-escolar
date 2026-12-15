@@ -11,6 +11,11 @@ public class Modelo {
     @Column(name = "id_modelo")
     private Long id;
 
+    // Escola à qual o modelo pertence.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_escola", nullable = false, updatable = false)
+    private Escola escola;
+
     @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
@@ -28,10 +33,16 @@ public class Modelo {
     protected Modelo() {
     }
 
-    public Modelo(String nome, Fabricante fabricante, Categoria categoria) {
+    public Modelo(
+            String nome,
+            Fabricante fabricante,
+            Categoria categoria,
+            Escola escola) {
+
         this.nome = nome;
         this.fabricante = fabricante;
         this.categoria = categoria;
+        this.escola = escola;
     }
 
     public Long getId() {
@@ -48,6 +59,10 @@ public class Modelo {
 
     public Categoria getCategoria() {
         return categoria;
+    }
+
+    public Escola getEscola() {
+        return escola;
     }
 
     public boolean isAtivo() {

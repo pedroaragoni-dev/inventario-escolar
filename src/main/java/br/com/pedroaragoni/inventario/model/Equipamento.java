@@ -12,10 +12,15 @@ public class Equipamento {
     @Column(name = "id_equipamento")
     private Long id;
 
-    @Column(name = "identificador_interno", nullable = false, unique = true, length = 20)
+    // Escola à qual o equipamento pertence.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_escola", nullable = false, updatable = false)
+    private Escola escola;
+
+    @Column(name = "identificador_interno", nullable = false, length = 20)
     private String identificadorInterno;
 
-    @Column(name = "numero_serie", nullable = false, unique = true, length = 100)
+    @Column(name = "numero_serie", nullable = false, length = 100)
     private String numeroSerie;
 
     @ManyToOne(optional = false)
@@ -51,7 +56,8 @@ public class Equipamento {
             Modelo modelo,
             Localizacao localizacao,
             StatusFuncionamento statusFuncionamento,
-            String observacoes) {
+            String observacoes,
+            Escola escola) {
 
         this.identificadorInterno = identificadorInterno;
         this.numeroSerie = numeroSerie;
@@ -59,6 +65,7 @@ public class Equipamento {
         this.localizacao = localizacao;
         this.statusFuncionamento = statusFuncionamento;
         this.observacoes = observacoes;
+        this.escola = escola;
     }
 
     @PrePersist
@@ -107,6 +114,10 @@ public class Equipamento {
 
     public String getObservacoes() {
         return observacoes;
+    }
+
+    public Escola getEscola() {
+        return escola;
     }
 
     public boolean isAtivo() {

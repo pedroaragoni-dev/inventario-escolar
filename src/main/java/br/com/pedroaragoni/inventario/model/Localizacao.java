@@ -11,7 +11,12 @@ public class Localizacao {
     @Column(name = "id_localizacao")
     private Long id;
 
-    @Column(name = "codigo", nullable = false, unique = true, length = 20)
+    // Escola à qual a localização pertence.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_escola", nullable = false, updatable = false)
+    private Escola escola;
+
+    @Column(name = "codigo", nullable = false, length = 20)
     private String codigo;
 
     @Column(name = "nome", nullable = false, length = 100)
@@ -26,10 +31,16 @@ public class Localizacao {
     protected Localizacao() {
     }
 
-    public Localizacao(String codigo, String nome, String descricao) {
+    public Localizacao(
+            String codigo,
+            String nome,
+            String descricao,
+            Escola escola) {
+
         this.codigo = codigo;
         this.nome = nome;
         this.descricao = descricao;
+        this.escola = escola;
     }
 
     public String getCodigo() {
@@ -42,6 +53,10 @@ public class Localizacao {
 
     public Long getId() {
         return id;
+    }
+
+    public Escola getEscola() {
+        return escola;
     }
 
     public String getDescricao() {

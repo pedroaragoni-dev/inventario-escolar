@@ -1,14 +1,23 @@
 package br.com.pedroaragoni.inventario.repository;
 
 import br.com.pedroaragoni.inventario.model.Categoria;
+import br.com.pedroaragoni.inventario.model.Escola;
 import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
+import java.util.Optional;
 
-public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
+public interface CategoriaRepository
+        extends JpaRepository<Categoria, Long> {
 
-    boolean existsByNome(String nome);
+    List<Categoria> findByEscola(Escola escola);
 
-    boolean existsByNomeAndIdNot(String nome, Long id);
+    List<Categoria> findByEscolaAndAtivoTrue(Escola escola);
 
-    List<Categoria> findByAtivoTrue();
+    Optional<Categoria> findByIdAndEscola(Long id, Escola escola);
+
+    boolean existsByNomeAndEscola(String nome, Escola escola);
+
+    boolean existsByNomeAndEscolaAndIdNot(
+            String nome, Escola escola, Long id);
 }

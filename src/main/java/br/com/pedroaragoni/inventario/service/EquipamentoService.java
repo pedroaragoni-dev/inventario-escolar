@@ -16,6 +16,9 @@ import br.com.pedroaragoni.inventario.dto.DashboardResumoResponse;
 import br.com.pedroaragoni.inventario.dto.DashboardLocalizacaoResponse;
 import br.com.pedroaragoni.inventario.model.MovimentacaoEquipamento;
 import br.com.pedroaragoni.inventario.repository.MovimentacaoEquipamentoRepository;
+import br.com.pedroaragoni.inventario.model.Escola;
+import br.com.pedroaragoni.inventario.exception.ModeloNaoEncontradoException;
+import br.com.pedroaragoni.inventario.exception.LocalizacaoNaoEncontradaException;
 
 @Service
 public class EquipamentoService {
@@ -24,26 +27,24 @@ public class EquipamentoService {
     private final ModeloService modeloService;
     private final LocalizacaoService localizacaoService;
     private final MovimentacaoEquipamentoRepository movimentacaoRepository;
+    private final EscolaService escolaService;
 
     public EquipamentoService(
             EquipamentoRepository equipamentoRepository,
             ModeloService modeloService,
             LocalizacaoService localizacaoService,
-            MovimentacaoEquipamentoRepository movimentacaoRepository) {
+            MovimentacaoEquipamentoRepository movimentacaoRepository,
+            EscolaService escolaService) {
 
         this.equipamentoRepository = equipamentoRepository;
         this.modeloService = modeloService;
         this.localizacaoService = localizacaoService;
         this.movimentacaoRepository = movimentacaoRepository;
+        this.escolaService = escolaService;
     }
 
     public List<Equipamento> listarTodos() {
-        return equipamentoRepository.buscarFiltrados(
-                "",
-                List.of(StatusFuncionamento.values()),
-                null,
-                null
-        );
+        return listarFiltrados(null, null, null, null);
     }
 
     @Transactional
@@ -54,8 +55,20 @@ public class EquipamentoService {
             StatusFuncionamento statusFuncionamento,
             String observacoes) {
 
+        Escola escola = escolaService.obterEscolaAtual();
+
         Modelo modelo = modeloService.buscarPorId(modeloId);
         Localizacao localizacao = localizacaoService.buscarPorId(localizacaoId);
+
+        // Verifica se o modelo pertence à escola atual.
+        if (!modelo.getEscola().getId().equals(escola.getId())) {
+            throw new ModeloNaoEncontradoException(modeloId);
+        }
+
+        // Verifica se a localização pertence à escola atual.
+        if (!localizacao.getEscola().getId().equals(escola.getId())) {
+            throw new LocalizacaoNaoEncontradaException(localizacaoId);
+        }
 
         if (!modelo.isAtivo()) {
             throw new RegistroInativoException(
@@ -67,11 +80,14 @@ public class EquipamentoService {
                     "Não é possível cadastrar equipamento em localização inativa");
         }
 
-        if (equipamentoRepository.existsByNumeroSerie(numeroSerie)) {
+        if (equipamentoRepository.existsByNumeroSerieAndEscola(
+                numeroSerie, escola)) {
+
             throw new EquipamentoJaCadastradoException();
         }
 
-        Long numero = equipamentoRepository.obterProximoNumeroCodigo();
+        Long numero = equipamentoRepository.obterProximoNumeroCodigo(
+                escola.getId());
         String codigo = "EQ-" + numero;
 
         Equipamento equipamento = new Equipamento(
@@ -80,20 +96,26 @@ public class EquipamentoService {
                 modelo,
                 localizacao,
                 statusFuncionamento,
-                observacoes
+                observacoes,
+                escola
         );
 
         return equipamentoRepository.save(equipamento);
     }
 
     public Equipamento buscarPorId(Long id) {
-        return equipamentoRepository.findById(id)
-                .orElseThrow(() -> new EquipamentoNaoEncontradoException(id));
+        return equipamentoRepository.findByIdAndEscola(
+                        id, escolaService.obterEscolaAtual())
+                .orElseThrow(() ->
+                        new EquipamentoNaoEncontradoException(id));
     }
 
     public Equipamento buscarPorCodigo(String codigo) {
-        return equipamentoRepository.findByIdentificadorInterno(codigo)
-                .orElseThrow(() -> new EquipamentoNaoEncontradoException(codigo));
+        return equipamentoRepository
+                .findByIdentificadorInternoAndEscola(
+                        codigo, escolaService.obterEscolaAtual())
+                .orElseThrow(() ->
+                        new EquipamentoNaoEncontradoException(codigo));
     }
 
     @Transactional
@@ -116,6 +138,18 @@ public class EquipamentoService {
 
         Localizacao origem = equipamento.getLocalizacao();
         Localizacao destino = localizacaoService.buscarPorId(localizacaoId);
+
+        Escola escola = escolaService.obterEscolaAtual();
+
+        // Impede a transferência de equipamentos de outra escola.
+        if (!equipamento.getEscola().getId().equals(escola.getId())) {
+            throw new EquipamentoNaoEncontradoException(id);
+        }
+
+        // Impede transferências para localizações de outra escola.
+        if (!destino.getEscola().getId().equals(escola.getId())) {
+            throw new LocalizacaoNaoEncontradaException(localizacaoId);
+        }
 
         // Impede transferências para localizações inativas.
         if (!destino.isAtivo()) {
@@ -150,9 +184,12 @@ public class EquipamentoService {
     public List<MovimentacaoEquipamento> listarMovimentacoes(
             Long equipamentoId) {
 
+        Equipamento equipamento = buscarPorId(equipamentoId);
+
         return movimentacaoRepository
-                .findByEquipamento_IdOrderByDataMovimentacaoDescIdDesc(
-                        equipamentoId);
+                .findByEquipamento_IdAndEscolaOrderByDataMovimentacaoDescIdDesc(
+                        equipamentoId,
+                        equipamento.getEscola());
     }
 
     @Transactional
@@ -170,49 +207,55 @@ public class EquipamentoService {
     }
 
     public List<Equipamento> listarAtivos() {
-        return equipamentoRepository.findByAtivoTrue();
+        return listarFiltrados(null, null, null, true);
     }
 
-    public List<Equipamento> listarAtivosPorLocalizacao(Long localizacaoId) {
-        localizacaoService.buscarPorId(localizacaoId);
+    public List<Equipamento> listarAtivosPorLocalizacao(
+            Long localizacaoId) {
 
-        return equipamentoRepository
-                .findByLocalizacao_IdAndAtivoTrue(localizacaoId);
+        return listarFiltrados(
+                null, null, localizacaoId, true);
     }
 
     public long contarAtivosPorLocalizacao(Long localizacaoId) {
-        localizacaoService.buscarPorId(localizacaoId);
+
+        Localizacao localizacao =
+                localizacaoService.buscarPorId(localizacaoId);
+
         return equipamentoRepository
-                .countByLocalizacao_IdAndAtivoTrue(localizacaoId);
+                .countByLocalizacao_IdAndEscolaAndAtivoTrue(
+                        localizacaoId,
+                        localizacao.getEscola());
     }
 
     public List<Equipamento> listarAtivosPorStatus(
             StatusFuncionamento statusFuncionamento) {
 
-        return equipamentoRepository
-                .findByStatusFuncionamentoAndAtivoTrue(statusFuncionamento);
+        return listarFiltrados(
+                null, List.of(statusFuncionamento), null, true);
     }
 
     public List<Equipamento> listarPorStatus(
             StatusFuncionamento statusFuncionamento) {
 
-        return equipamentoRepository.buscarFiltrados(
-                "",
-                List.of(statusFuncionamento),
-                null,
-                null
-        );
+        return listarFiltrados(
+                null, List.of(statusFuncionamento), null, null);
     }
 
+    // Pesquisa equipamentos da escola atual.
     public List<Equipamento> listarFiltrados(
             String codigo,
             List<StatusFuncionamento> status,
             Long localizacaoId,
             Boolean ativo) {
 
+        Escola escola = escolaService.obterEscolaAtual();
+
         String codigoFiltro = "";
 
+        // Normaliza o código digitado pelo usuário.
         if (codigo != null && !codigo.isBlank()) {
+
             codigoFiltro = codigo.strip().toUpperCase(Locale.ROOT);
 
             if (codigoFiltro.matches("[0-9]+")) {
@@ -225,17 +268,19 @@ public class EquipamentoService {
             }
         }
 
+        // Valida a localização informada.
         if (localizacaoId != null) {
             localizacaoService.buscarPorId(localizacaoId);
         }
 
-        // Se nenhum estado for selecionado, considera todos.
+        // Considera todos os estados quando nenhum for selecionado.
         List<StatusFuncionamento> statusFiltro =
                 (status == null || status.isEmpty())
                         ? List.of(StatusFuncionamento.values())
                         : status;
 
         return equipamentoRepository.buscarFiltrados(
+                escola,
                 codigoFiltro,
                 statusFiltro,
                 localizacaoId,
@@ -243,25 +288,33 @@ public class EquipamentoService {
         );
     }
 
+    // Obtém os indicadores do Dashboard da escola atual.
     @Transactional(readOnly = true)
     public DashboardResumoResponse obterResumoDashboard() {
 
-        long total = equipamentoRepository.count();
+        Escola escola = escolaService.obterEscolaAtual();
 
-        long ativos = equipamentoRepository.countByAtivoTrue();
+        long total = equipamentoRepository.countByEscola(escola);
 
-        long inativos = equipamentoRepository.countByAtivoFalse();
+        long ativos = equipamentoRepository
+                .countByEscolaAndAtivoTrue(escola);
+
+        long inativos = equipamentoRepository
+                .countByEscolaAndAtivoFalse(escola);
 
         long ok = equipamentoRepository
-                .countByStatusFuncionamentoAndAtivoTrue(
+                .countByEscolaAndStatusFuncionamentoAndAtivoTrue(
+                        escola,
                         StatusFuncionamento.OK);
 
         long atencao = equipamentoRepository
-                .countByStatusFuncionamentoAndAtivoTrue(
+                .countByEscolaAndStatusFuncionamentoAndAtivoTrue(
+                        escola,
                         StatusFuncionamento.ATENCAO);
 
         long criticos = equipamentoRepository
-                .countByStatusFuncionamentoAndAtivoTrue(
+                .countByEscolaAndStatusFuncionamentoAndAtivoTrue(
+                        escola,
                         StatusFuncionamento.CRITICO);
 
         return new DashboardResumoResponse(
@@ -274,11 +327,13 @@ public class EquipamentoService {
         );
     }
 
+    // Obtém a distribuição dos equipamentos por localização.
     @Transactional(readOnly = true)
     public List<DashboardLocalizacaoResponse>
     obterResumoPorLocalizacao() {
 
         return equipamentoRepository
-                .contarEquipamentosPorLocalizacao();
+                .contarEquipamentosPorLocalizacao(
+                        escolaService.obterEscolaAtual());
     }
 }

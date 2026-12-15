@@ -2,6 +2,7 @@ package br.com.pedroaragoni.inventario.repository;
 
 import br.com.pedroaragoni.inventario.dto.DashboardLocalizacaoResponse;
 import br.com.pedroaragoni.inventario.model.Equipamento;
+import br.com.pedroaragoni.inventario.model.Escola;
 import br.com.pedroaragoni.inventario.model.StatusFuncionamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -10,64 +11,61 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
+public interface EquipamentoRepository
+        extends JpaRepository<Equipamento, Long> {
 
-    boolean existsByNumeroSerie(String numeroSerie);
+    // Verifica duplicidade do número de série na escola.
+    boolean existsByNumeroSerieAndEscola(
+            String numeroSerie, Escola escola);
 
-    @Query(value = "SELECT nextval('equipamento_codigo_seq')", nativeQuery = true)
-    Long obterProximoNumeroCodigo();
+    // Gera o próximo número individualmente para cada escola.
+    @Query(value = "SELECT proximo_codigo_equipamento(:escolaId)",
+            nativeQuery = true)
+    Long obterProximoNumeroCodigo(
+            @Param("escolaId") Long escolaId);
 
-    Optional<Equipamento> findByIdentificadorInterno(String identificadorInterno);
+    // Busca equipamento pelo ID e escola.
+    Optional<Equipamento> findByIdAndEscola(
+            Long id, Escola escola);
 
-    List<Equipamento> findByAtivoTrue();
+    // Busca equipamento pelo código interno e escola.
+    Optional<Equipamento> findByIdentificadorInternoAndEscola(
+            String identificadorInterno, Escola escola);
 
-    List<Equipamento> findByLocalizacao_IdAndAtivoTrue(Long localizacaoId);
+    // Conta equipamentos ativos de uma localização.
+    long countByLocalizacao_IdAndEscolaAndAtivoTrue(
+            Long localizacaoId, Escola escola);
 
-    long countByLocalizacao_IdAndAtivoTrue(Long localizacaoId);
-
-    List<Equipamento> findByStatusFuncionamentoAndAtivoTrue(
-            StatusFuncionamento statusFuncionamento);
-
-    List<Equipamento> findByStatusFuncionamentoOrderByIdentificadorInternoAsc(
-            StatusFuncionamento statusFuncionamento);
-
-    List<Equipamento> findByLocalizacao_IdOrderByIdentificadorInternoAsc(
-            Long localizacaoId);
-
-    List<Equipamento> findByStatusFuncionamentoAndLocalizacao_IdOrderByIdentificadorInternoAsc(
-            StatusFuncionamento statusFuncionamento,
-            Long localizacaoId);
-
-    // Busca equipamentos utilizando filtros opcionais.
-    // Busca equipamentos utilizando filtros opcionais.
     // Busca equipamentos utilizando filtros opcionais.
     @Query("""
-    SELECT e FROM Equipamento e
-    WHERE (:codigo = '' OR e.identificadorInterno = :codigo)
-      AND e.statusFuncionamento IN :status
-      AND (:localizacaoId IS NULL OR e.localizacao.id = :localizacaoId)
-      AND (:ativo IS NULL OR e.ativo = :ativo)
-    ORDER BY LENGTH(e.identificadorInterno) ASC,
-             e.identificadorInterno ASC
-    """)
+        SELECT e FROM Equipamento e
+        WHERE e.escola = :escola
+          AND (:codigo = '' OR e.identificadorInterno = :codigo)
+          AND e.statusFuncionamento IN :status
+          AND (:localizacaoId IS NULL OR e.localizacao.id = :localizacaoId)
+          AND (:ativo IS NULL OR e.ativo = :ativo)
+        ORDER BY LENGTH(e.identificadorInterno) ASC,
+                 e.identificadorInterno ASC
+        """)
     List<Equipamento> buscarFiltrados(
+            @Param("escola") Escola escola,
             @Param("codigo") String codigo,
             @Param("status") List<StatusFuncionamento> status,
             @Param("localizacaoId") Long localizacaoId,
             @Param("ativo") Boolean ativo);
 
-    // Conta todos os equipamentos ativos.
-    long countByAtivoTrue();
+    // Indicadores do Dashboard.
+    long countByEscola(Escola escola);
 
-    // Conta todos os equipamentos inativos.
-    long countByAtivoFalse();
+    long countByEscolaAndAtivoTrue(Escola escola);
 
-    // Conta os equipamentos ativos por estado de funcionamento.
-    long countByStatusFuncionamentoAndAtivoTrue(
+    long countByEscolaAndAtivoFalse(Escola escola);
+
+    long countByEscolaAndStatusFuncionamentoAndAtivoTrue(
+            Escola escola,
             StatusFuncionamento statusFuncionamento);
 
-    // Conta os equipamentos ativos de cada localização ativa.
-    // Inclui localizações que ainda não possuem equipamentos.
+    // Distribuição de equipamentos ativos por localização.
     @Query("""
         SELECT new br.com.pedroaragoni.inventario.dto.DashboardLocalizacaoResponse(
             l.id,
@@ -76,11 +74,14 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
         )
         FROM Localizacao l
         LEFT JOIN Equipamento e
-            ON e.localizacao = l AND e.ativo = true
+            ON e.localizacao = l
+            AND e.escola = :escola
+            AND e.ativo = true
         WHERE l.ativo = true
+          AND l.escola = :escola
         GROUP BY l.id, l.nome
         ORDER BY COUNT(e.id) DESC, l.nome ASC
         """)
-    List<DashboardLocalizacaoResponse> contarEquipamentosPorLocalizacao();
-
+    List<DashboardLocalizacaoResponse> contarEquipamentosPorLocalizacao(
+            @Param("escola") Escola escola);
 }

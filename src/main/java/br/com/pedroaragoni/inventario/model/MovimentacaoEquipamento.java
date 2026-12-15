@@ -13,6 +13,11 @@ public class MovimentacaoEquipamento {
     @Column(name = "id_movimentacao")
     private Long id;
 
+    // Escola à qual a movimentação pertence.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_escola", nullable = false, updatable = false)
+    private Escola escola;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_equipamento", nullable = false)
     private Equipamento equipamento;
@@ -42,6 +47,7 @@ public class MovimentacaoEquipamento {
         this.origem = origem;
         this.destino = destino;
         this.dataMovimentacao = LocalDateTime.now();
+        this.escola = equipamento.getEscola();
     }
 
     public Long getId() {
@@ -62,5 +68,9 @@ public class MovimentacaoEquipamento {
 
     public LocalDateTime getDataMovimentacao() {
         return dataMovimentacao;
+    }
+
+    public Escola getEscola() {
+        return escola;
     }
 }

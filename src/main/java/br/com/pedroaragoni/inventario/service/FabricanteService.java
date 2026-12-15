@@ -1,51 +1,71 @@
 package br.com.pedroaragoni.inventario.service;
 
-import br.com.pedroaragoni.inventario.repository.FabricanteRepository;
-import org.springframework.stereotype.Service;
 import br.com.pedroaragoni.inventario.model.Fabricante;
-import java.util.List;
+import br.com.pedroaragoni.inventario.model.Escola;
+import br.com.pedroaragoni.inventario.repository.FabricanteRepository;
 import br.com.pedroaragoni.inventario.exception.FabricanteJaCadastradoException;
 import br.com.pedroaragoni.inventario.exception.FabricanteNaoEncontradoException;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class FabricanteService {
 
     private final FabricanteRepository fabricanteRepository;
+    private final EscolaService escolaService;
 
-    public FabricanteService(FabricanteRepository fabricanteRepository) {
+    public FabricanteService(
+            FabricanteRepository fabricanteRepository,
+            EscolaService escolaService) {
+
         this.fabricanteRepository = fabricanteRepository;
+        this.escolaService = escolaService;
     }
 
+    // Lista somente os fabricantes da escola atual.
     public List<Fabricante> listarTodos() {
-        return fabricanteRepository.findAll();
+        return fabricanteRepository.findByEscola(
+                escolaService.obterEscolaAtual());
     }
 
     public List<Fabricante> listarAtivos() {
-        return fabricanteRepository.findByAtivoTrue();
+        return fabricanteRepository.findByEscolaAndAtivoTrue(
+                escolaService.obterEscolaAtual());
     }
 
+    // Impede o acesso a fabricantes de outras escolas.
     public Fabricante buscarPorId(Long id) {
-        return fabricanteRepository.findById(id)
+        return fabricanteRepository.findByIdAndEscola(
+                        id, escolaService.obterEscolaAtual())
                 .orElseThrow(() -> new FabricanteNaoEncontradoException(id));
     }
 
     public Fabricante cadastrar(String nome) {
-        if (fabricanteRepository.existsByNome(nome)) {
+
+        Escola escola = escolaService.obterEscolaAtual();
+
+        if (fabricanteRepository.existsByNomeAndEscola(nome, escola)) {
             throw new FabricanteJaCadastradoException();
         }
 
-        Fabricante fabricante = new Fabricante(nome);
+        Fabricante fabricante = new Fabricante(nome, escola);
+
         return fabricanteRepository.save(fabricante);
     }
 
     public Fabricante alterarNome(Long id, String nome) {
+
         Fabricante fabricante = buscarPorId(id);
 
-        if (fabricanteRepository.existsByNomeAndIdNot(nome, id)) {
+        if (fabricanteRepository.existsByNomeAndEscolaAndIdNot(
+                nome, fabricante.getEscola(), id)) {
+
             throw new FabricanteJaCadastradoException();
         }
 
         fabricante.alterarNome(nome);
+
         return fabricanteRepository.save(fabricante);
     }
 
