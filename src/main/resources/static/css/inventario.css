@@ -1343,3 +1343,307 @@ a.dashboard-cartao:active {
     white-space: nowrap;
     font-weight: bold;
 }
+
+/* ==========================
+   TELA DE LOGIN
+   ========================== */
+
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: #f1f5f9;
+}
+
+.cartao-login {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.cartao-login h1 {
+    text-align: center;
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.subtitulo-login {
+    text-align: center;
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0 0 30px;
+}
+
+.cartao-login form {
+    display: flex;
+    flex-direction: column;
+}
+
+.cartao-login label {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #334155;
+}
+
+.cartao-login input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.cartao-login input:focus {
+    border-color: #2563eb;
+    outline: 2px solid #bfdbfe;
+}
+
+.cartao-login button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    background-color: #1e40af;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cartao-login button:hover {
+    background-color: #1e3a8a;
+}
+
+@media (max-width: 480px) {
+    .cartao-login {
+        padding: 24px;
+    }
+}
+
+/* Identificação do usuário conectado */
+
+.usuario-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 32px;
+    padding: 24px 14px 0;
+    border-top: 1px solid #475569;
+    overflow-wrap: anywhere;
+}
+
+.usuario-menu strong {
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.usuario-menu span {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.usuario-menu form {
+    margin-top: 14px;
+}
+
+.botao-sair {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.botao-sair:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* Ajuste das mensagens na tela de login */
+
+.cartao-login .mensagem-erro {
+    margin: 0 0 20px;
+    padding: 12px;
+    background-color: #fef2f2;
+    border-left: 4px solid #dc2626;
+    border-radius: 6px;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+/* ==========================
+   MEU PERFIL
+   ========================== */
+
+.descricao-perfil {
+    color: #64748b;
+    margin-top: -12px;
+    margin-bottom: 32px;
+}
+
+.cartao-perfil {
+    max-width: 750px;
+}
+
+.cartao-perfil h2 {
+    margin: 0 0 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 20px;
+    color: #1e293b;
+}
+
+/* Campos que não podem ser editados */
+.cartao-perfil input[readonly] {
+    background-color: #f1f5f9;
+    color: #475569;
+    border-color: #e2e8f0;
+    cursor: default;
+}
+
+/* Acesso ao perfil pelo menu lateral */
+.usuario-menu .link-perfil {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    margin: 0 -10px 6px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.usuario-menu .link-perfil:hover {
+    background-color: #1e3a8a;
+}
+
+.usuario-menu .link-perfil span {
+    color: #bfdbfe;
+    font-size: 13px;
+}
+
+/* Ajustes exclusivos da página de perfil */
+
+.pagina-inventario section.cartao-perfil {
+    max-width: 800px;
+}
+
+.cartao-perfil h2 {
+    border-top: none;
+    padding-top: 0;
+}
+
+.pagina-inventario .cartao-perfil .formulario-edicao {
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    max-width: 100%;
+    background-color: transparent;
+}
+
+/* ==========================
+   SEGURANÇA DO PERFIL
+   ========================== */
+
+.cartao-seguranca {
+    margin-top: 28px;
+    scroll-margin-top: 24px;
+}
+
+.descricao-seguranca {
+    color: #64748b;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.campo-senha {
+    position: relative;
+    width: 100%;
+}
+
+.campo-senha input {
+    padding-right: 100px;
+}
+
+.campo-senha .alternar-senha {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.campo-senha .alternar-senha:hover {
+    background-color: #eff6ff;
+    border-radius: 6px;
+}
+
+.ajuda-senha {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.aviso-senha {
+    background-color: #eff6ff;
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+    border-radius: 6px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cartao-seguranca .mensagem-erro {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border-left: 4px solid #dc2626;
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 20px;
+}
+
+/* Botão de visualizar senha no login */
+
+.cartao-login .campo-senha {
+    margin-bottom: 20px;
+}
+
+.cartao-login .campo-senha input {
+    margin-bottom: 0;
+    padding-right: 100px;
+}
+
+.cartao-login .campo-senha .alternar-senha {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 8px;
+    background-color: transparent;
+    color: #1d4ed8;
+    border: none;
+    font-size: 14px;
+}
+
+.cartao-login .campo-senha .alternar-senha:hover {
+    background-color: #eff6ff;
+}

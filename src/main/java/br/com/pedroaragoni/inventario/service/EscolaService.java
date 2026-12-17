@@ -1,30 +1,50 @@
 package br.com.pedroaragoni.inventario.service;
 
 import br.com.pedroaragoni.inventario.model.Escola;
-import br.com.pedroaragoni.inventario.repository.EscolaRepository;
-import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
+import br.com.pedroaragoni.inventario.model.Usuario;
+import br.com.pedroaragoni.inventario.repository.UsuarioRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EscolaService {
 
-    private final EscolaRepository escolaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public EscolaService(EscolaRepository escolaRepository) {
-        this.escolaRepository = escolaRepository;
+    public EscolaService(UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
     }
 
-    // Temporariamente utiliza o Dorival como escola padrão.
-    // Futuramente será obtida pelo usuário autenticado.
     public Escola obterEscolaAtual() {
 
-        Escola escola = escolaRepository.findByCodigo("DORIVAL")
-                .orElseThrow(() -> new IllegalStateException(
-                        "Escola não encontrada"));
+        Authentication autenticacao = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (autenticacao == null
+                || !autenticacao.isAuthenticated()) {
+
+            throw new AccessDeniedException(
+                    "É necessário estar autenticado");
+        }
+
+        Usuario usuario = usuarioRepository
+                .findByEmailIgnoreCase(autenticacao.getName())
+                .orElseThrow(() -> new AccessDeniedException(
+                        "Usuário não encontrado"));
+
+        if (!usuario.isAtivo()) {
+            throw new AccessDeniedException(
+                    "Usuário inativo");
+        }
+
+        Escola escola = usuario.getEscola();
 
         if (!escola.isAtivo()) {
-            throw new RegistroInativoException(
-                    "A escola está inativa");
+            throw new AccessDeniedException(
+                    "Escola inativa");
         }
 
         return escola;

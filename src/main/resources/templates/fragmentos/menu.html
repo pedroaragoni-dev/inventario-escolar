@@ -49,6 +49,41 @@
             Localizações
         </a>
 
+        <!-- Informações do usuário conectado -->
+        <div class="usuario-menu"
+             th:if="${usuarioLogado != null}">
+
+            <a class="link-perfil"
+               th:href="@{/inventario/perfil}"
+               th:attr="aria-current=${paginaAtual == 'perfil' ? 'page' : null}"
+               title="Acessar meu perfil">
+
+                <strong th:text="${usuarioLogado.nome}">
+                    Nome do usuário
+                </strong>
+
+                <span>Meu perfil →</span>
+
+            </a>
+
+            <span th:text="${usuarioLogado.perfil}">
+                Perfil
+            </span>
+
+            <span th:text="${usuarioLogado.escola}">
+                Escola
+            </span>
+
+            <form th:action="@{/logout}" method="post">
+
+                <button type="submit" class="botao-sair">
+                    Sair do sistema
+                </button>
+
+            </form>
+
+        </div>
+
     </nav>
 
     <script>

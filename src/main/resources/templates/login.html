@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Entrar — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-login">
+
+<main class="cartao-login">
+
+    <h1>Inventário Escolar</h1>
+
+    <p class="subtitulo-login">
+        Entre para acessar o inventário da sua escola.
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${param.erro != null}">
+        E-mail ou senha inválidos.
+    </p>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${param.saiu != null}">
+        Você saiu do sistema com sucesso.
+    </p>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${param.senhaAlterada != null}">
+        Senha alterada com sucesso!
+        Entre novamente com sua nova senha.
+    </p>
+
+    <form th:action="@{/login}" method="post">
+
+        <label for="email">E-mail</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               placeholder="Digite seu e-mail"
+               autocomplete="username"
+               maxlength="254"
+               required>
+
+        <label for="password">Senha</label>
+
+        <div class="campo-senha">
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Digite sua senha"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="button"
+                    class="alternar-senha"
+                    aria-controls="password">
+                Mostrar
+            </button>
+
+        </div>
+
+        <button type="submit">
+            Entrar
+        </button>
+
+    </form>
+
+</main>
+
+<script>
+    document.querySelectorAll(".alternar-senha")
+        .forEach(botao => {
+
+            botao.addEventListener("click", () => {
+
+                const campo = document.getElementById(
+                    botao.getAttribute("aria-controls")
+                );
+
+                const oculto = campo.type === "password";
+
+                campo.type = oculto ? "text" : "password";
+
+                botao.textContent = oculto
+                    ? "Ocultar"
+                    : "Mostrar";
+            });
+        });
+</script>
+
+</body>
+</html>
