@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Usuários — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('usuarios')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Usuários</h1>
+            <p>Gerencie os acessos dos funcionários da sua escola.</p>
+        </div>
+
+        <a class="botao-primario"
+           th:href="@{/inventario/usuarios/convites}">
+            + Convidar funcionário
+        </a>
+    </header>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <div class="tabela-container">
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="usuario : ${usuarios}">
+
+                <td th:text="${usuario.nome}"></td>
+
+                <td th:text="${usuario.email}"></td>
+
+                <td th:text="${usuario.perfil}"></td>
+
+                <td>
+                    <span class="indicador"
+                          th:classappend="${usuario.ativo
+                              ? 'indicador-ativo'
+                              : 'indicador-inativo'}"
+                          th:text="${usuario.ativo
+                              ? 'Ativo'
+                              : 'Inativo'}">
+                    </span>
+                </td>
+
+                <td>
+                    <a th:if="${usuario.propriaConta}"
+                       th:href="@{/inventario/perfil}"
+                       class="identificacao-conta">
+                        Sua conta
+                    </a>
+
+                    <div class="acoes-tabela"
+                         th:if="${!usuario.propriaConta
+         and usuario.perfil == 'Funcionário'}">
+
+                        <form th:if="${usuario.ativo}"
+                              method="post"
+                              th:action="@{/inventario/usuarios/{id}/inativar(id=${usuario.id})}"
+                              onsubmit="return confirm('Deseja inativar este funcionário? Ele perderá o acesso ao sistema.');">
+
+                            <button type="submit" class="botao-inativar">
+                                Inativar
+                            </button>
+
+                        </form>
+
+                        <form th:unless="${usuario.ativo}"
+                              method="post"
+                              th:action="@{/inventario/usuarios/{id}/reativar(id=${usuario.id})}"
+                              onsubmit="return confirm('Deseja reativar este funcionário?');">
+
+                            <button type="submit" class="botao-reativar">
+                                Reativar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <span th:if="${!usuario.propriaConta
+                              and usuario.perfil == 'Administrador'}">
+                        —
+                    </span>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+</body>
+</html>

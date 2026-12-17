@@ -37,6 +37,21 @@
         Entre novamente com sua nova senha.
     </p>
 
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${cadastroSucesso != null}"
+       th:text="${cadastroSucesso}">
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${param.inativo != null}">
+
+        Seu acesso foi desativado. Entre em contato
+        com o administrador da sua escola.
+
+    </p>
+
     <form th:action="@{/login}" method="post">
 
         <label for="email">E-mail</label>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Convites — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('usuarios')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <a class="voltar" th:href="@{/inventario/usuarios}">
+        ← Voltar aos usuários
+    </a>
+
+    <h1>Convites</h1>
+
+    <p class="descricao-perfil">
+        Convide funcionários para acessar o inventário da sua escola.
+    </p>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <form class="formulario-edicao"
+          method="post"
+          th:action="@{/inventario/usuarios/convites}">
+
+        <label for="email">E-mail do funcionário</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               maxlength="254"
+               placeholder="Ex.: funcionario@exemplo.com"
+               required>
+
+        <small class="ajuda-senha">
+            O convite será válido por 48 horas.
+        </small>
+
+        <div class="acoes-formulario">
+            <button type="submit">Gerar convite</button>
+        </div>
+
+    </form>
+
+    <section class="resultado-convite"
+             th:if="${linkConvite != null}">
+
+        <h2>Link de convite</h2>
+
+        <p>
+            Copie o link e envie diretamente ao funcionário.
+            Ele será exibido somente desta vez.
+        </p>
+
+        <div class="campo-link">
+
+            <input type="text"
+                   id="linkConvite"
+                   aria-label="Link de convite"
+                   th:value="${linkConvite}"
+                   readonly>
+
+            <button type="button" id="copiarLink">
+                Copiar link
+            </button>
+
+        </div>
+
+        <p id="avisoCopia" role="status"></p>
+
+    </section>
+
+    <h2 class="titulo-convites">Histórico de convites</h2>
+
+    <p th:if="${#lists.isEmpty(convites)}">
+        Nenhum convite foi gerado até o momento.
+    </p>
+
+    <div class="tabela-container"
+         th:unless="${#lists.isEmpty(convites)}">
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">E-mail</th>
+                <th scope="col">Enviado por</th>
+                <th scope="col">Expiração</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="convite : ${convites}">
+
+                <td th:text="${convite.email}"></td>
+
+                <td th:text="${convite.criador.nome}"></td>
+
+                <td th:text="${#temporals.format(
+                    convite.dataExpiracao,
+                    'dd/MM/yyyy HH:mm',
+                    'America/Sao_Paulo')}">
+                </td>
+
+                <td>
+                    <span class="indicador convite-pendente"
+                          th:if="${convite.pendente}">
+                        Pendente
+                    </span>
+
+                    <span class="indicador convite-utilizado"
+                          th:if="${convite.utilizado}">
+                        Utilizado
+                    </span>
+
+                    <span class="indicador convite-cancelado"
+                          th:if="${convite.cancelado}">
+                        Cancelado
+                    </span>
+
+                    <span class="indicador convite-expirado"
+                          th:if="${convite.expirado
+                              and !convite.utilizado
+                              and !convite.cancelado}">
+                        Expirado
+                    </span>
+                </td>
+
+                <td>
+                    <div class="acoes-tabela">
+
+                        <form th:if="${convite.pendente}"
+                              method="post"
+                              th:action="@{/inventario/usuarios/convites/{id}/cancelar(id=${convite.id})}"
+                              onsubmit="return confirm('Deseja cancelar este convite?');">
+
+                            <button type="submit"
+                                    class="botao-inativar">
+                                Cancelar
+                            </button>
+
+                        </form>
+
+                        <span th:unless="${convite.pendente}">
+                            —
+                        </span>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+<script>
+    const copiar = document.getElementById("copiarLink");
+
+    if (copiar) {
+        copiar.addEventListener("click", async () => {
+
+            const campo = document.getElementById("linkConvite");
+            const aviso = document.getElementById("avisoCopia");
+
+            try {
+                await navigator.clipboard.writeText(campo.value);
+                aviso.textContent = "Link copiado com sucesso!";
+            } catch {
+                campo.select();
+                aviso.textContent =
+                    "Selecione e copie o link manualmente.";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

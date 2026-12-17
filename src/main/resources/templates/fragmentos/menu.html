@@ -49,6 +49,15 @@
             Localizações
         </a>
 
+        <!-- Acesso exclusivo dos administradores -->
+        <a th:if="${usuarioLogado != null
+           and usuarioLogado.perfil == 'Administrador'}"
+           th:href="@{/inventario/usuarios}"
+           th:attr="aria-current=${paginaAtual == 'usuarios'
+           ? 'page' : null}">
+            Usuários
+        </a>
+
         <!-- Informações do usuário conectado -->
         <div class="usuario-menu"
              th:if="${usuarioLogado != null}">

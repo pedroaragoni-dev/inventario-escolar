@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Convite indisponível — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-login">
+
+<main class="cartao-login">
+
+    <h1>Convite indisponível</h1>
+
+    <p class="subtitulo-login">
+        Este convite é inválido, expirou,
+        foi cancelado ou já foi utilizado.
+    </p>
+
+    <p class="subtitulo-login">
+        Caso ainda precise de acesso, solicite um novo
+        convite ao administrador da sua escola.
+    </p>
+
+    <a class="botao-primario"
+       th:href="@{/login}">
+        Voltar ao login
+    </a>
+
+</main>
+
+</body>
+</html>
