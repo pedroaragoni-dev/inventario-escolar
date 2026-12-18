@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Link indisponível — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-login">
+
+<main class="cartao-login">
+
+    <h1>Link indisponível</h1>
+
+    <p class="subtitulo-login">
+        Este link de recuperação é inválido,
+        expirou ou já foi utilizado.
+    </p>
+
+    <p class="subtitulo-login">
+        Solicite um novo link para recuperar
+        o acesso à sua conta.
+    </p>
+
+    <a class="botao-primario"
+       th:href="@{/esqueci-senha}">
+        Solicitar novo link
+    </a>
+
+    <a class="link-recuperacao" th:href="@{/login}">
+        ← Voltar ao login
+    </a>
+
+</main>
+
+</body>
+</html>

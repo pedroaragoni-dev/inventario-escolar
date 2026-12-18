@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Recuperar senha — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-login">
+
+<main class="cartao-login">
+
+    <h1>Esqueceu sua senha?</h1>
+
+    <p class="subtitulo-login">
+        Informe seu e-mail cadastrado para receber
+        as instruções de recuperação.
+    </p>
+
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <form method="post" th:action="@{/esqueci-senha}">
+
+        <label for="email">E-mail</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               placeholder="Digite seu e-mail"
+               autocomplete="email"
+               maxlength="254"
+               required>
+
+        <button type="submit">
+            Enviar link de recuperação
+        </button>
+
+    </form>
+
+    <a class="link-recuperacao" th:href="@{/login}">
+        ← Voltar ao login
+    </a>
+
+</main>
+
+</body>
+</html>

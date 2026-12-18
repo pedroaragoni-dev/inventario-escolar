@@ -1797,3 +1797,29 @@ a.dashboard-cartao:active {
     width: fit-content;
     margin: 0 auto;
 }
+
+/* ==========================
+   RECUPERAÇÃO DE SENHA
+   ========================== */
+
+.link-recuperacao {
+    display: block;
+    width: fit-content;
+    margin: 24px auto 0;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+}
+
+.link-recuperacao:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+}
+
+.cartao-login .mensagem-sucesso {
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.5;
+}

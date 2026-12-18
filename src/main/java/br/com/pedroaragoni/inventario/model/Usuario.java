@@ -35,6 +35,9 @@ public class Usuario {
     @Column(nullable = false)
     private boolean ativo = true;
 
+    @Column(name = "versao_sessao", nullable = false)
+    private long versaoSessao = 0;
+
     @Column(name = "data_cadastro",
             nullable = false,
             updatable = false)
@@ -97,10 +100,16 @@ public class Usuario {
 
     public void alterarSenha(String senhaHash) {
         this.senhaHash = senhaHash;
+        this.versaoSessao++;
+    }
+
+    public long getVersaoSessao() {
+        return versaoSessao;
     }
 
     public void inativar() {
         this.ativo = false;
+        this.versaoSessao++;
     }
 
     public void reativar() {

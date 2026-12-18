@@ -1,5 +1,6 @@
 package br.com.pedroaragoni.inventario.security;
 
+import br.com.pedroaragoni.inventario.model.Usuario;
 import br.com.pedroaragoni.inventario.repository.UsuarioRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -38,26 +39,54 @@ public class UsuarioAtivoFilter extends OncePerRequestFilter {
                 && autenticacao.isAuthenticated()
                 && !(autenticacao instanceof AnonymousAuthenticationToken)) {
 
-            boolean acessoPermitido = usuarioRepository
-                    .findByEmailIgnoreCase(autenticacao.getName())
-                    .filter(usuario -> usuario.isAtivo()
-                            && usuario.getEscola().isAtivo())
-                    .isPresent();
+            if (!(autenticacao.getPrincipal()
+                    instanceof UsuarioAutenticado dadosSessao)) {
 
-            if (!acessoPermitido) {
+                encerrarSessao(request, response,
+                        autenticacao, "sessaoExpirada");
+                return;
+            }
 
-                // Encerra a sessão do usuário inativo.
-                new SecurityContextLogoutHandler()
-                        .logout(request, response, autenticacao);
+            Usuario usuario = usuarioRepository
+                    .findById(dadosSessao.getUsuarioId())
+                    .orElse(null);
 
-                // Retorna à tela de login.
-                response.sendRedirect(
-                        request.getContextPath() + "/login?inativo");
+            // Verifica se o usuário ou a escola foram inativados.
+            if (usuario == null
+                    || !usuario.isAtivo()
+                    || !usuario.getEscola().isAtivo()) {
 
+                encerrarSessao(request, response,
+                        autenticacao, "inativo");
+                return;
+            }
+
+            // Verifica se a sessão ainda é válida.
+            if (usuario.getVersaoSessao()
+                    != dadosSessao.getVersaoSessao()
+                    || !usuario.getEmail().equalsIgnoreCase(
+                    dadosSessao.getUsername())) {
+
+                encerrarSessao(request, response,
+                        autenticacao, "sessaoExpirada");
                 return;
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    // Encerra a sessão e retorna ao login.
+    private void encerrarSessao(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Authentication autenticacao,
+            String motivo) throws IOException {
+
+        new SecurityContextLogoutHandler()
+                .logout(request, response, autenticacao);
+
+        response.sendRedirect(
+                request.getContextPath() + "/login?" + motivo);
     }
 }

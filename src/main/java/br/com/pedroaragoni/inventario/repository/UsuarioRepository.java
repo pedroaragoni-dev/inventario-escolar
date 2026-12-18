@@ -2,6 +2,8 @@ package br.com.pedroaragoni.inventario.repository;
 
 import br.com.pedroaragoni.inventario.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,4 +23,11 @@ public interface UsuarioRepository
     // Busca um usuário dentro da própria escola.
     Optional<Usuario> findByIdAndEscola_Id(
             Long id, Long escolaId);
+
+    // Bloqueia o registro durante a recuperação de senha.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Usuario> findOneByEmailIgnoreCase(String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Usuario> findOneById(Long id);
 }

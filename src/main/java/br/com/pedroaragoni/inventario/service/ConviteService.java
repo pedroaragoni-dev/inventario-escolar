@@ -45,9 +45,21 @@ public class ConviteService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // Dados necessários para enviar o convite.
+    public record ConviteGerado(
+            String token,
+            String email,
+            String escola) {
+
+        @Override
+        public String toString() {
+            return "ConviteGerado[dados protegidos]";
+        }
+    }
+
     // Gera um convite para um novo funcionário.
     @Transactional
-    public String gerarConvite(String email) {
+    public ConviteGerado gerarConvite(String email) {
 
         Usuario administrador =
                 usuarioService.obterAdministradorAtual();
@@ -100,7 +112,11 @@ public class ConviteService {
 
         conviteRepository.save(convite);
 
-        return token;
+        return new ConviteGerado(
+                token,
+                email,
+                administrador.getEscola().getNome()
+        );
     }
 
     // Lista os convites da escola do administrador.

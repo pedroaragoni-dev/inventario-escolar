@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Redefinir senha — Inventário Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-login">
+
+<main class="cartao-login">
+
+    <h1>Redefinir senha</h1>
+
+    <p class="subtitulo-login">
+        Crie uma nova senha para acessar sua conta.
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <form method="post" th:action="@{/redefinir-senha}">
+
+        <input type="hidden"
+               name="token"
+               th:value="${token}">
+
+        <label for="novaSenha">Nova senha</label>
+
+        <div class="campo-senha">
+
+            <input type="password"
+                   id="novaSenha"
+                   name="novaSenha"
+                   placeholder="Mínimo de 12 caracteres"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required>
+
+            <button type="button"
+                    class="alternar-senha"
+                    aria-controls="novaSenha">
+                Mostrar
+            </button>
+
+        </div>
+
+        <label for="confirmarSenha">
+            Confirmar nova senha
+        </label>
+
+        <div class="campo-senha">
+
+            <input type="password"
+                   id="confirmarSenha"
+                   name="confirmarSenha"
+                   placeholder="Repita sua senha"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required>
+
+            <button type="button"
+                    class="alternar-senha"
+                    aria-controls="confirmarSenha">
+                Mostrar
+            </button>
+
+        </div>
+
+        <button type="submit">
+            Redefinir senha
+        </button>
+
+    </form>
+
+    <a class="link-recuperacao" th:href="@{/login}">
+        ← Voltar ao login
+    </a>
+
+</main>
+
+<script>
+    document.querySelectorAll(".alternar-senha")
+        .forEach(botao => {
+
+            botao.addEventListener("click", () => {
+
+                const campo = document.getElementById(
+                    botao.getAttribute("aria-controls")
+                );
+
+                const oculto = campo.type === "password";
+
+                campo.type = oculto ? "text" : "password";
+
+                botao.textContent = oculto ? "Ocultar" : "Mostrar";
+            });
+        });
+</script>
+
+</body>
+</html>

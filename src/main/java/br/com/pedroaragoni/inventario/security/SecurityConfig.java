@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/login",
                                 "/convite",
+                                "/esqueci-senha",
+                                "/redefinir-senha",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"

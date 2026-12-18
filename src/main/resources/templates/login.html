@@ -52,6 +52,15 @@
 
     </p>
 
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${param.sessaoExpirada != null}">
+
+        Sua sessão foi encerrada por motivos de segurança.
+        Entre novamente para continuar.
+
+    </p>
+
     <form th:action="@{/login}" method="post">
 
         <label for="email">E-mail</label>
@@ -88,6 +97,10 @@
         </button>
 
     </form>
+
+    <a class="link-recuperacao" th:href="@{/esqueci-senha}">
+        Esqueci minha senha
+    </a>
 
 </main>
 
