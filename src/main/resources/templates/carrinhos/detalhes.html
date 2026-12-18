@@ -139,6 +139,79 @@
 
     </section>
 
+    <!-- Modelos de referência do carrinho -->
+    <section class="historico-movimentacoes">
+
+        <h2>Modelos de referência</h2>
+
+        <p class="descricao-historico">
+            Modelos de equipamentos que costumam ser armazenados
+            neste carrinho.
+        </p>
+
+        <!-- Nenhum modelo associado -->
+        <div class="estado-vazio"
+             th:if="${#lists.isEmpty(modelosReferencia)}">
+
+            <h3>Nenhum modelo associado</h3>
+
+            <p>
+                As referências de armazenamento podem ser
+                configuradas na seção de modelos.
+            </p>
+
+            <a class="botao-primario"
+               th:href="@{/inventario/modelos}">
+                Gerenciar modelos
+            </a>
+
+        </div>
+
+        <!-- Tabela de modelos associados -->
+        <div class="tabela-container"
+             th:unless="${#lists.isEmpty(modelosReferencia)}">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Fabricante</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Ações</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="modelo : ${modelosReferencia}">
+
+                    <td th:text="${modelo.nome}"></td>
+
+                    <td th:text="${modelo.fabricante.nome}"></td>
+
+                    <td th:text="${modelo.categoria.nome}"></td>
+
+                    <td>
+                        <div class="acoes-tabela">
+
+                            <a th:href="@{/inventario/modelos/{id}/carrinhos(id=${modelo.id})}">
+                                Editar referências
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
 </main>
 
 </body>

@@ -26,6 +26,9 @@
     <p class="mensagem-sucesso" role="status"
        th:if="${sucesso != null}" th:text="${sucesso}"></p>
 
+    <p class="mensagem-erro" role="alert"
+       th:if="${erro != null}" th:text="${erro}"></p>
+
     <p th:if="${#lists.isEmpty(modelos)}">Nenhum modelo cadastrado.</p>
 
     <div class="tabela-container" th:unless="${#lists.isEmpty(modelos)}">
@@ -56,6 +59,11 @@
                     <div class="acoes-tabela">
                         <a th:href="@{/inventario/modelos/{id}/editar(id=${modelo.id})}">
                             Editar
+                        </a>
+
+                        <a th:if="${modelo.ativo}"
+                           th:href="@{/inventario/modelos/{id}/carrinhos(id=${modelo.id})}">
+                            Carrinhos
                         </a>
 
                         <form th:if="${modelo.ativo}" method="post"

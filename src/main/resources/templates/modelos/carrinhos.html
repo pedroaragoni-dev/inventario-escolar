@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Carrinhos de referência — Inventário Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('modelos')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <a class="voltar" th:href="@{/inventario/modelos}">
+        ← Voltar aos modelos
+    </a>
+
+    <h1>Carrinhos de referência</h1>
+
+    <p class="descricao-perfil">
+        Selecione os carrinhos onde os equipamentos deste modelo
+        costumam ficar armazenados.
+    </p>
+
+    <form class="cartao-detalhes"
+          method="post"
+          th:action="@{/inventario/modelos/{id}/carrinhos(id=${modelo.id})}">
+
+        <!-- Informações do modelo -->
+        <dl class="dados-equipamento">
+
+            <div>
+                <dt>Modelo</dt>
+                <dd th:text="${modelo.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Fabricante</dt>
+                <dd th:text="${modelo.fabricante.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Categoria</dt>
+                <dd th:text="${modelo.categoria.nome}"></dd>
+            </div>
+
+        </dl>
+
+        <h2>Carrinhos disponíveis</h2>
+
+        <p class="descricao-perfil">
+            A seleção é opcional. Você pode indicar mais de um
+            carrinho como referência.
+        </p>
+
+        <!-- Nenhum carrinho disponível -->
+        <div class="estado-vazio"
+             th:if="${#lists.isEmpty(carrinhos)}">
+
+            <h3>Nenhum carrinho ativo disponível</h3>
+
+            <p>Cadastre ou reative um carrinho para associá-lo.</p>
+
+            <a class="botao-primario"
+               th:href="@{/inventario/carrinhos}">
+                Gerenciar carrinhos
+            </a>
+
+        </div>
+
+        <!-- Seleção dos carrinhos -->
+        <div class="grade-carrinhos"
+             th:unless="${#lists.isEmpty(carrinhos)}">
+
+            <label class="opcao-carrinho"
+                   th:each="carrinho : ${carrinhos}">
+
+                <input type="checkbox"
+                       name="carrinhoIds"
+                       th:value="${carrinho.id}"
+                       th:checked="${#lists.contains(
+                           carrinhosSelecionados, carrinho.id)}">
+
+                <span class="informacoes-carrinho">
+
+                    <strong th:text="${carrinho.nome}"></strong>
+
+                    <span th:text="${carrinho.localizacao.nome}">
+                    </span>
+
+                    <small th:text="|Capacidade: ${carrinho.capacidadeEquipamentos} equipamentos|">
+                    </small>
+
+                </span>
+
+            </label>
+
+        </div>
+
+        <!-- Ações -->
+        <div class="acoes-formulario">
+
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(carrinhos)}">
+                Salvar alterações
+            </button>
+
+            <a th:href="@{/inventario/modelos}">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import br.com.pedroaragoni.inventario.dto.CarrinhoAlteracaoRequest;
 import br.com.pedroaragoni.inventario.model.Carrinho;
 import org.springframework.web.bind.annotation.RequestParam;
+import br.com.pedroaragoni.inventario.service.ModeloCarrinhoService;
 
 @Controller
 @RequestMapping("/inventario/carrinhos")
@@ -24,13 +25,16 @@ public class CarrinhoPaginaController {
 
     private final CarrinhoService carrinhoService;
     private final LocalizacaoService localizacaoService;
+    private final ModeloCarrinhoService modeloCarrinhoService;
 
     public CarrinhoPaginaController(
             CarrinhoService carrinhoService,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            ModeloCarrinhoService modeloCarrinhoService) {
 
         this.carrinhoService = carrinhoService;
         this.localizacaoService = localizacaoService;
+        this.modeloCarrinhoService = modeloCarrinhoService;
     }
 
     // Exibe os carrinhos da escola.
@@ -134,6 +138,11 @@ public class CarrinhoPaginaController {
             model.addAttribute(
                     "carrinho",
                     carrinhoService.buscarPorId(id)
+            );
+
+            model.addAttribute(
+                    "modelosReferencia",
+                    modeloCarrinhoService.listarModelosDoCarrinho(id)
             );
 
             return "carrinhos/detalhes";

@@ -44,6 +44,10 @@ public class Equipamento {
     @Column(name = "observacoes", columnDefinition = "TEXT")
     private String observacoes;
 
+    // Indica onde o equipamento costuma ficar guardado.
+    @Column(name = "referencia_armazenamento", length = 255)
+    private String referenciaArmazenamento;
+
     @Column(name = "ativo", nullable = false)
     private boolean ativo = true;
 
@@ -124,6 +128,10 @@ public class Equipamento {
         return ativo;
     }
 
+    public String getReferenciaArmazenamento() {
+        return referenciaArmazenamento;
+    }
+
     public void alterarLocalizacao(Localizacao localizacao) {
         this.localizacao = localizacao;
     }
@@ -134,6 +142,17 @@ public class Equipamento {
 
     public void alterarObservacoes(String observacoes) {
         this.observacoes = observacoes;
+    }
+
+    // Atualiza ou remove a referência de armazenamento.
+    public void alterarReferenciaArmazenamento(String referencia) {
+
+        if (referencia == null || referencia.isBlank()) {
+            this.referenciaArmazenamento = null;
+            return;
+        }
+
+        this.referenciaArmazenamento = referencia.strip();
     }
 
     public void inativar() {

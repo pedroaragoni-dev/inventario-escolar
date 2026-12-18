@@ -1823,3 +1823,115 @@ a.dashboard-cartao:active {
     font-size: 14px;
     line-height: 1.5;
 }
+
+/* ==========================================
+   Carrinhos de referência dos modelos
+   ========================================== */
+
+.grade-carrinhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 28px;
+}
+
+.opcao-carrinho {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.opcao-carrinho:hover {
+    background-color: #f8fafc;
+    border-color: #93c5fd;
+}
+
+/* Carrinho selecionado */
+.opcao-carrinho:has(input:checked) {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+}
+
+/* Caixa de seleção */
+.opcao-carrinho input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: #1d4ed8;
+    cursor: pointer;
+}
+
+/* Informações do carrinho */
+.informacoes-carrinho {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.informacoes-carrinho strong {
+    font-size: 16px;
+    color: #1e293b;
+}
+
+.informacoes-carrinho span {
+    font-size: 14px;
+    color: #475569;
+}
+
+.informacoes-carrinho small {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.opcao-carrinho:has(input:checked)
+.informacoes-carrinho strong {
+    color: #1d4ed8;
+}
+
+/* Referências de armazenamento dos equipamentos */
+
+.carrinho-referencia {
+    text-decoration: none;
+}
+
+.carrinho-referencia:hover {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+}
+
+.carrinho-referencia .informacoes-carrinho small {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.referencia-individual {
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 24px;
+}
+
+.referencia-individual strong {
+    color: #1e40af;
+}
+
+.referencia-individual p {
+    margin: 8px 0 0;
+    color: #334155;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}

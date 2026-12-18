@@ -131,6 +131,68 @@
         </p>
     </section>
 
+    <!-- Referências de armazenamento -->
+    <section class="historico-movimentacoes">
+
+        <h2>Armazenamento</h2>
+
+        <p class="descricao-historico">
+            Consulte onde este equipamento costuma ficar guardado.
+        </p>
+
+        <div class="cartao-detalhes">
+
+            <!-- Referência individual -->
+            <div class="referencia-individual"
+                 th:if="${!#strings.isEmpty(equipamento.referenciaArmazenamento)}">
+
+                <strong>Referência individual</strong>
+
+                <p th:text="${equipamento.referenciaArmazenamento}">
+                </p>
+
+            </div>
+
+            <!-- Carrinhos sugeridos pelo modelo -->
+            <h3>Carrinhos de referência</h3>
+
+            <p class="descricao-historico"
+               th:if="${#lists.isEmpty(carrinhosReferencia)}">
+                Nenhum carrinho de referência disponível nesta localização.
+            </p>
+
+            <div class="grade-carrinhos"
+                 th:unless="${#lists.isEmpty(carrinhosReferencia)}">
+
+                <a class="opcao-carrinho carrinho-referencia"
+                   th:each="carrinho : ${carrinhosReferencia}"
+                   th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}">
+
+                <span class="informacoes-carrinho">
+
+                    <strong th:text="${carrinho.nome}"></strong>
+
+                    <span th:text="${carrinho.localizacao.nome}">
+                    </span>
+
+                    <small>Ver detalhes →</small>
+
+                </span>
+
+                </a>
+
+            </div>
+
+            <p class="descricao-historico"
+               th:unless="${#lists.isEmpty(carrinhosReferencia)}">
+                Estes carrinhos são sugestões de armazenamento
+                baseadas no modelo do equipamento.
+            </p>
+
+        </div>
+
+    </section>
+
     <section class="historico-movimentacoes">
 
         <h2>Histórico de movimentações</h2>

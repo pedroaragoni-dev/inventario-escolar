@@ -23,6 +23,8 @@ import br.com.pedroaragoni.inventario.exception.RegistroInativoException;
 import br.com.pedroaragoni.inventario.exception.ModeloNaoEncontradoException;
 import br.com.pedroaragoni.inventario.exception.LocalizacaoNaoEncontradaException;
 import java.util.List;
+import br.com.pedroaragoni.inventario.service.ModeloCarrinhoService;
+import br.com.pedroaragoni.inventario.model.Carrinho;
 
 @Controller
 public class EquipamentoPaginaController {
@@ -30,15 +32,18 @@ public class EquipamentoPaginaController {
     private final EquipamentoService equipamentoService;
     private final LocalizacaoService localizacaoService;
     private final ModeloService modeloService;
+    private final ModeloCarrinhoService modeloCarrinhoService;
 
     public EquipamentoPaginaController(
             EquipamentoService equipamentoService,
             LocalizacaoService localizacaoService,
-            ModeloService modeloService) {
+            ModeloService modeloService,
+            ModeloCarrinhoService modeloCarrinhoService) {
 
         this.equipamentoService = equipamentoService;
         this.localizacaoService = localizacaoService;
         this.modeloService = modeloService;
+        this.modeloCarrinhoService = modeloCarrinhoService;
     }
 
     @GetMapping("/inventario")
@@ -96,11 +101,29 @@ public class EquipamentoPaginaController {
             @PathVariable("id") Long id,
             Model model) {
 
+        Equipamento equipamento =
+                equipamentoService.buscarPorId(id);
+
+        model.addAttribute("equipamento", equipamento);
+
+        // Busca os carrinhos ativos do modelo que estão
+        // na mesma localização do equipamento.
+        List<Carrinho> carrinhosReferencia =
+                modeloCarrinhoService.listarCarrinhosDoModelo(
+                                equipamento.getModelo().getId())
+                        .stream()
+                        .filter(carrinho ->
+                                carrinho.getLocalizacao().getId()
+                                        .equals(equipamento
+                                                .getLocalizacao().getId()))
+                        .toList();
+
         model.addAttribute(
-                "equipamento",
-                equipamentoService.buscarPorId(id)
+                "carrinhosReferencia",
+                carrinhosReferencia
         );
 
+        // Mantém o histórico de movimentações.
         model.addAttribute(
                 "movimentacoes",
                 equipamentoService.listarMovimentacoes(id)
