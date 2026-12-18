@@ -6,6 +6,10 @@ import br.com.pedroaragoni.inventario.repository.LocalizacaoRepository;
 import br.com.pedroaragoni.inventario.exception.LocalizacaoJaCadastradaException;
 import br.com.pedroaragoni.inventario.exception.LocalizacaoNaoEncontradaException;
 import org.springframework.stereotype.Service;
+import br.com.pedroaragoni.inventario.repository.CarrinhoRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -14,13 +18,16 @@ public class LocalizacaoService {
 
     private final LocalizacaoRepository localizacaoRepository;
     private final EscolaService escolaService;
+    private final CarrinhoRepository carrinhoRepository;
 
     public LocalizacaoService(
             LocalizacaoRepository localizacaoRepository,
-            EscolaService escolaService) {
+            EscolaService escolaService,
+            CarrinhoRepository carrinhoRepository) {
 
         this.localizacaoRepository = localizacaoRepository;
         this.escolaService = escolaService;
+        this.carrinhoRepository = carrinhoRepository;
     }
 
     // Lista todas as localizações da escola atual.
@@ -79,9 +86,29 @@ public class LocalizacaoService {
         return localizacaoRepository.save(localizacao);
     }
 
+    // Impede a inativação de locais com carrinhos ativos.
+    @Transactional
     public Localizacao inativar(Long id) {
+
         Localizacao localizacao = buscarPorId(id);
+
+        boolean possuiCarrinhosAtivos = carrinhoRepository
+                .existsByEscolaAndLocalizacao_IdAndAtivoTrue(
+                        escolaService.obterEscolaAtual(),
+                        id
+                );
+
+        if (possuiCarrinhosAtivos) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível inativar esta localização, "
+                            + "pois existem carrinhos ativos nela. "
+                            + "Transfira ou inative os carrinhos primeiro."
+            );
+        }
+
         localizacao.inativar();
+
         return localizacaoRepository.save(localizacao);
     }
 

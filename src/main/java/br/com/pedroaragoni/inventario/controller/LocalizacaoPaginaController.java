@@ -14,6 +14,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.com.pedroaragoni.inventario.model.Localizacao;
 import br.com.pedroaragoni.inventario.dto.LocalizacaoAlteracaoRequest;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 @Controller
 public class LocalizacaoPaginaController {
@@ -133,12 +135,25 @@ public class LocalizacaoPaginaController {
             @PathVariable("id") Long id,
             RedirectAttributes redirectAttributes) {
 
-        localizacaoService.inativar(id);
+        try {
+            localizacaoService.inativar(id);
 
-        redirectAttributes.addFlashAttribute(
-                "sucesso",
-                "Localização inativada com sucesso."
-        );
+            redirectAttributes.addFlashAttribute(
+                    "sucesso",
+                    "Localização inativada com sucesso."
+            );
+
+        } catch (ResponseStatusException erro) {
+
+            if (!HttpStatus.CONFLICT.equals(erro.getStatusCode())) {
+                throw erro;
+            }
+
+            redirectAttributes.addFlashAttribute(
+                    "erro",
+                    erro.getReason()
+            );
+        }
 
         return "redirect:/inventario/localizacoes";
     }

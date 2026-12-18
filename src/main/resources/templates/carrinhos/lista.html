@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Carrinhos — Inventário Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('carrinhos')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Carrinhos</h1>
+            <p>Gerencie os carrinhos de equipamentos da escola.</p>
+        </div>
+
+        <a class="botao-primario"
+           th:href="@{/inventario/carrinhos/novo}">
+            + Cadastrar carrinho
+        </a>
+    </header>
+
+    <!-- Mensagem de sucesso -->
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <!-- Mensagem de erro -->
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <!-- Exibido quando não existem carrinhos -->
+    <div class="estado-vazio"
+         th:if="${#lists.isEmpty(carrinhos)}">
+
+        <h3>Nenhum carrinho cadastrado</h3>
+
+        <p>
+            Os carrinhos cadastrados na sua escola
+            aparecerão aqui.
+        </p>
+
+    </div>
+
+    <!-- Tabela de carrinhos -->
+    <div class="tabela-container"
+         th:unless="${#lists.isEmpty(carrinhos)}">
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Carrinho</th>
+                <th scope="col">Localização</th>
+                <th scope="col">Capacidade</th>
+                <th scope="col">Carregadores</th>
+                <th scope="col">Situação</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="carrinho : ${carrinhos}">
+
+                <td>
+                    <a th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}"
+                       th:text="${carrinho.nome}">
+                    </a>
+                </td>
+
+                <td th:text="${carrinho.localizacao.nome}"></td>
+
+                <td th:text="${carrinho.capacidadeEquipamentos}">
+                </td>
+
+                <td th:text="${carrinho.quantidadeCarregadores}">
+                </td>
+
+                <td>
+                    <span class="indicador"
+                          th:classappend="${carrinho.ativo
+                              ? 'indicador-ativo'
+                              : 'indicador-inativo'}"
+                          th:text="${carrinho.ativo
+                              ? 'Ativo'
+                              : 'Inativo'}">
+                    </span>
+                </td>
+
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

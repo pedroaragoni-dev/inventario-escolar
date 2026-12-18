@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="|${carrinho.nome} — Inventário Escolar|">
+        Detalhes do carrinho
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('carrinhos')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <a class="voltar" th:href="@{/inventario/carrinhos}">
+        ← Voltar aos carrinhos
+    </a>
+
+    <h1 th:text="${carrinho.nome}">
+        Detalhes do carrinho
+    </h1>
+
+    <!-- Mensagem de sucesso -->
+    <p class="mensagem-sucesso"
+       role="status"
+       th:if="${sucesso != null}"
+       th:text="${sucesso}">
+    </p>
+
+    <!-- Mensagem de erro -->
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <!-- Ações do carrinho -->
+    <div class="acoes-situacao">
+
+        <a class="botao-primario"
+           th:href="@{/inventario/carrinhos/{id}/editar(id=${carrinho.id})}">
+            Editar informações
+        </a>
+
+        <a class="botao-secundario"
+           th:href="@{/inventario/carrinhos/{id}/localizacao(id=${carrinho.id})}">
+            Alterar localização
+        </a>
+
+        <form th:if="${carrinho.ativo}"
+              method="post"
+              th:action="@{/inventario/carrinhos/{id}/inativar(id=${carrinho.id})}"
+              onsubmit="return confirm('Deseja inativar este carrinho? Ele continuará cadastrado no inventário.');">
+
+            <button type="submit" class="botao-inativar">
+                Inativar carrinho
+            </button>
+
+        </form>
+
+        <form th:unless="${carrinho.ativo}"
+              method="post"
+              th:action="@{/inventario/carrinhos/{id}/reativar(id=${carrinho.id})}"
+              onsubmit="return confirm('Deseja reativar este carrinho?');">
+
+            <button type="submit" class="botao-reativar">
+                Reativar carrinho
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Informações do carrinho -->
+    <section class="cartao-detalhes"
+             aria-label="Dados do carrinho">
+
+        <dl class="dados-equipamento">
+
+            <div>
+                <dt>Localização</dt>
+                <dd th:text="${carrinho.localizacao.nome}"></dd>
+            </div>
+
+            <div>
+                <dt>Capacidade de equipamentos</dt>
+                <dd th:text="${carrinho.capacidadeEquipamentos}">
+                </dd>
+            </div>
+
+            <div>
+                <dt>Quantidade de carregadores</dt>
+                <dd th:text="${carrinho.quantidadeCarregadores}">
+                </dd>
+            </div>
+
+            <div>
+                <dt>Situação no inventário</dt>
+                <dd>
+                    <span class="indicador"
+                          th:classappend="${carrinho.ativo
+                              ? 'indicador-ativo'
+                              : 'indicador-inativo'}"
+                          th:text="${carrinho.ativo
+                              ? 'Ativo'
+                              : 'Inativo'}">
+                    </span>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Data de cadastro</dt>
+                <dd th:text="${#temporals.format(
+                        carrinho.dataCadastro, 'dd/MM/yyyy HH:mm')}">
+                </dd>
+            </div>
+
+            <div>
+                <dt>Última atualização</dt>
+                <dd th:text="${#temporals.format(
+                        carrinho.dataAtualizacao, 'dd/MM/yyyy HH:mm')}">
+                </dd>
+            </div>
+
+        </dl>
+
+        <h2>Observações</h2>
+
+        <p class="observacoes"
+           th:text="${#strings.isEmpty(carrinho.observacoes)
+                   ? 'Nenhuma observação registrada.'
+                   : carrinho.observacoes}">
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>

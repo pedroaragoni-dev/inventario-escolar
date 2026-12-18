@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Editar carrinho — Inventário Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('carrinhos')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <a class="voltar"
+       th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}">
+        ← Voltar aos detalhes
+    </a>
+
+    <h1>Editar carrinho</h1>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/carrinhos/{id}/editar(id=${carrinho.id})}"
+          th:object="${edicao}">
+
+        <!-- Erros gerais -->
+        <div class="mensagem-erro"
+             role="alert"
+             th:if="${#fields.hasGlobalErrors()}">
+
+            <p th:each="erro : ${#fields.globalErrors()}"
+               th:text="${erro}">
+            </p>
+        </div>
+
+        <!-- Nome -->
+        <label for="nome">Nome do carrinho</label>
+
+        <input type="text"
+               id="nome"
+               th:field="*{nome}"
+               maxlength="100"
+               required>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('nome')}"
+           th:errors="*{nome}">
+        </p>
+
+        <!-- Capacidade -->
+        <label for="capacidadeEquipamentos">
+            Capacidade de equipamentos
+        </label>
+
+        <input type="number"
+               id="capacidadeEquipamentos"
+               th:field="*{capacidadeEquipamentos}"
+               min="1"
+               required>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('capacidadeEquipamentos')}"
+           th:errors="*{capacidadeEquipamentos}">
+        </p>
+
+        <!-- Carregadores -->
+        <label for="quantidadeCarregadores">
+            Quantidade de carregadores
+        </label>
+
+        <input type="number"
+               id="quantidadeCarregadores"
+               th:field="*{quantidadeCarregadores}"
+               min="0"
+               required>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('quantidadeCarregadores')}"
+           th:errors="*{quantidadeCarregadores}">
+        </p>
+
+        <!-- Observações -->
+        <label for="observacoes">Observações (opcional)</label>
+
+        <textarea id="observacoes"
+                  th:field="*{observacoes}"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Informações adicionais sobre o carrinho">
+        </textarea>
+
+        <p class="mensagem-erro"
+           role="alert"
+           th:if="${#fields.hasErrors('observacoes')}"
+           th:errors="*{observacoes}">
+        </p>
+
+        <!-- Ações -->
+        <div class="acoes-formulario">
+
+            <button type="submit">
+                Salvar alterações
+            </button>
+
+            <a th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

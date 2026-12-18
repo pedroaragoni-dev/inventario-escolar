@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Alterar localização — Inventário Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/inventario.css}">
+</head>
+
+<body class="pagina-inventario">
+
+<aside th:replace="~{fragmentos/menu :: menu('carrinhos')}"></aside>
+
+<main class="conteudo-inventario">
+
+    <a class="voltar"
+       th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}">
+        ← Voltar aos detalhes
+    </a>
+
+    <h1 th:text="|Alterar localização — ${carrinho.nome}|">
+        Alterar localização
+    </h1>
+
+    <p>
+        Localização atual:
+        <strong th:text="${carrinho.localizacao.nome}"></strong>
+    </p>
+
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
+    <form class="cartao-detalhes formulario-edicao"
+          method="post"
+          th:action="@{/inventario/carrinhos/{id}/localizacao(id=${carrinho.id})}">
+
+        <label for="localizacaoId">
+            Localização de destino
+        </label>
+
+        <select id="localizacaoId"
+                name="localizacaoId"
+                th:disabled="${#lists.isEmpty(localizacoes)}"
+                required>
+
+            <option value="">Selecione uma localização</option>
+
+            <option th:each="localizacao : ${localizacoes}"
+                    th:value="${localizacao.id}"
+                    th:text="${localizacao.nome}">
+            </option>
+
+        </select>
+
+        <p class="mensagem-erro"
+           th:if="${#lists.isEmpty(localizacoes)}">
+            Nenhuma outra localização ativa disponível.
+        </p>
+
+        <div class="acoes-formulario">
+
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(localizacoes)}">
+                Salvar localização
+            </button>
+
+            <a th:href="@{/inventario/carrinhos/{id}(id=${carrinho.id})}">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

@@ -49,6 +49,11 @@
             Localizações
         </a>
 
+        <a th:href="@{/inventario/carrinhos}"
+           th:attr="aria-current=${paginaAtual == 'carrinhos' ? 'page' : null}">
+            Carrinhos
+        </a>
+
         <!-- Acesso exclusivo dos administradores -->
         <a th:if="${usuarioLogado != null
            and usuarioLogado.perfil == 'Administrador'}"

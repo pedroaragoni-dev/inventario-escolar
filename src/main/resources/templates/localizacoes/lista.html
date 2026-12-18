@@ -29,6 +29,12 @@
        th:text="${sucesso}">
     </p>
 
+    <p class="mensagem-erro"
+       role="alert"
+       th:if="${erro != null}"
+       th:text="${erro}">
+    </p>
+
     <p th:if="${#lists.isEmpty(localizacoes)}">
         Nenhuma localização cadastrada.
     </p>
